@@ -2176,11 +2176,10 @@ vertical-align: -.125em;
     <h2 id="toc-title">Sommaire</h2>
    
   <ul>
-  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a></li>
-  <li><a href="#introduction-1" id="toc-introduction-1" class="nav-link" data-scroll-target="#introduction-1"><span class="header-section-number">2</span> Introduction</a>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a>
   <ul class="collapse">
-  <li><a href="#objectif-du-projet" id="toc-objectif-du-projet" class="nav-link" data-scroll-target="#objectif-du-projet"><span class="header-section-number">2.1</span> Objectif du projet</a></li>
-  <li><a href="#le-modèle-seirs" id="toc-le-modèle-seirs" class="nav-link" data-scroll-target="#le-modèle-seirs"><span class="header-section-number">2.2</span> Le modèle SEIRS</a></li>
+  <li><a href="#objectif-du-projet" id="toc-objectif-du-projet" class="nav-link" data-scroll-target="#objectif-du-projet"><span class="header-section-number">1.1</span> Objectif du projet</a></li>
+  <li><a href="#le-modèle-seirs" id="toc-le-modèle-seirs" class="nav-link" data-scroll-target="#le-modèle-seirs"><span class="header-section-number">1.2</span> Le modèle SEIRS</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -2199,19 +2198,16 @@ vertical-align: -.125em;
   <p style="font-size:1.2rem; line-height:1.8;">Ramez Dahouathi<br>Mastene Ouchebbouk<br>Melissa Bouarour</p>
   <p style="margin-top:4rem;">Année universitaire 2026/2027</p>
 </div>
+<div style="page-break-after: always;"></div>
 <section id="introduction" class="level1" data-number="1">
 <h1 data-number="1"><span class="header-section-number">1</span> Introduction</h1>
-<div style="page-break-after: always;"></div>
-</section>
-<section id="introduction-1" class="level1" data-number="2">
-<h1 data-number="2"><span class="header-section-number">2</span> Introduction</h1>
 <p>Ce rapport présente Epidemic.jl, un package Julia qui simule la propagation d’une épidémie à l’aide d’un modèle à base d’agents (ABM), construit avec la bibliothèque Agents.jl.Chaque personne est un agent qui se déplace sur une grille et peut infecter ses voisins. On observe ensuite ce qui se passe à l’échelle de la population.</p>
-<section id="objectif-du-projet" class="level2" data-number="2.1">
-<h2 data-number="2.1" class="anchored" data-anchor-id="objectif-du-projet"><span class="header-section-number">2.1</span> Objectif du projet</h2>
+<section id="objectif-du-projet" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="objectif-du-projet"><span class="header-section-number">1.1</span> Objectif du projet</h2>
 <p>L’objectif de ce projet est de modéliser la propagation d’une maladie infectieuse au sein d’une population afin d’étudier comment des règles simples à l’échelle individuelle (déplacement, contact, transmission, guérison) produisent une dynamique collective, comme le pic épidémique ou la proportion finale d’individus touchés. Conformément à la consigne, ce travail consiste à implémenter, avec Agents.jl, un package Julia complet et reproductible, puis à analyser l’effet de ses principaux paramètres sur l’évolution de l’épidémie.</p>
 </section>
-<section id="le-modèle-seirs" class="level2" data-number="2.2">
-<h2 data-number="2.2" class="anchored" data-anchor-id="le-modèle-seirs"><span class="header-section-number">2.2</span> Le modèle SEIRS</h2>
+<section id="le-modèle-seirs" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="le-modèle-seirs"><span class="header-section-number">1.2</span> Le modèle SEIRS</h2>
 <p>Le modèle SEIRS répartit la population en quatre compartiments :</p>
 <ul>
 <li><strong>S</strong> (<em>Susceptible</em>) : individu sain, pouvant être infecté ;</li>
