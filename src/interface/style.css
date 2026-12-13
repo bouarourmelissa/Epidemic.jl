@@ -3,19 +3,18 @@
     L 'apparence de la page
    ==================================================== */
 :root {
-  --fond:       #f5efff;   /* fond lavande clair */
-  --carte:      #ffffff;   /* cartes blanches */
-  --bord:       #e4d2f3;   /* bordures pastel */
-  --texte:      #352941;   /* texte violet foncé */
-  --gris:       #806b91;   /* petits textes */
-  --titre:      #bd55a8;   /* grand titre rose */
-  --soustitre:  #9865bc;   /* titres violets */
-  --valeur:     #36bcd8;   /* valeurs cyan */
-  --bouton:     #a45bd4;   /* boutons violets */
-  --piste:      #eee4f7;   /* fond des barres */
-  --evenement:  #d76ab5;   /* trait du journal */
-  --erreur:     #e85d75;   /* messages d'erreur */
-}
+  --fond:       #f5efff;   
+  --carte:      #ffffff;   
+  --bord:       #e4d2f3;   
+  --texte:      #352941;   
+  --gris:       #806b91;
+  --titre:      #bd55a8;  
+  --soustitre:  #9865bc;   
+  --valeur:     #36bcd8;   
+  --bouton:     #a45bd4;   
+  --piste:      #eee4f7;   
+  --evenement:  #d76ab5;   
+  --erreur:     #e85d75;   
 
 /* ---------- Page ---------- */
 body  { background:var(--fond); color:var(--texte); font-family:Arial; padding:25px }
