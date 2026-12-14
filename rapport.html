@@ -2368,7 +2368,10 @@ window.Quarto = {
   </ul></li>
   <li><a href="#implémentation-des-dynamiques-individuelles" id="toc-implémentation-des-dynamiques-individuelles" class="nav-link" data-scroll-target="#implémentation-des-dynamiques-individuelles"><span class="header-section-number">4</span> Implémentation des dynamiques individuelles</a>
   <ul class="collapse">
-  <li><a href="#principe-général" id="toc-principe-général" class="nav-link" data-scroll-target="#principe-général"><span class="header-section-number">4.1</span> Principe général</a></li>
+  <li><a href="#principe-général" id="toc-principe-général" class="nav-link" data-scroll-target="#principe-général"><span class="header-section-number">4.1</span> Principe général</a>
+  <ul class="collapse">
+  <li><a href="#évolution-depuis-le-prototype-initial-et-difficultés-rencontrées" id="toc-évolution-depuis-le-prototype-initial-et-difficultés-rencontrées" class="nav-link" data-scroll-target="#évolution-depuis-le-prototype-initial-et-difficultés-rencontrées"><span class="header-section-number">4.1.1</span> Évolution depuis le prototype initial et difficultés rencontrées</a></li>
+  </ul></li>
   <li><a href="#vieillissement-et-mortalité-naturelle" id="toc-vieillissement-et-mortalité-naturelle" class="nav-link" data-scroll-target="#vieillissement-et-mortalité-naturelle"><span class="header-section-number">4.2</span> Vieillissement et mortalité naturelle</a></li>
   <li><a href="#déplacement-des-agents" id="toc-déplacement-des-agents" class="nav-link" data-scroll-target="#déplacement-des-agents"><span class="header-section-number">4.3</span> Déplacement des agents</a></li>
   <li><a href="#évolution-de-létat-de-santé" id="toc-évolution-de-létat-de-santé" class="nav-link" data-scroll-target="#évolution-de-létat-de-santé"><span class="header-section-number">4.4</span> Évolution de l’état de santé</a>
@@ -2387,12 +2390,14 @@ window.Quarto = {
   <li><a href="#définition-des-stratégies-de-transmission" id="toc-définition-des-stratégies-de-transmission" class="nav-link" data-scroll-target="#définition-des-stratégies-de-transmission"><span class="header-section-number">5.2</span> Définition des stratégies de transmission</a></li>
   <li><a href="#application-du-multiple-dispatch" id="toc-application-du-multiple-dispatch" class="nav-link" data-scroll-target="#application-du-multiple-dispatch"><span class="header-section-number">5.3</span> Application du multiple dispatch</a></li>
   <li><a href="#intérêt-de-cette-approche" id="toc-intérêt-de-cette-approche" class="nav-link" data-scroll-target="#intérêt-de-cette-approche"><span class="header-section-number">5.4</span> Intérêt de cette approche</a></li>
+  <li><a href="#piste-dextension-véritable-multiple-dispatch-avec-un-second-type-dagent" id="toc-piste-dextension-véritable-multiple-dispatch-avec-un-second-type-dagent" class="nav-link" data-scroll-target="#piste-dextension-véritable-multiple-dispatch-avec-un-second-type-dagent"><span class="header-section-number">5.5</span> Piste d’extension : véritable <em>multiple dispatch</em> avec un second type d’agent</a></li>
   </ul></li>
   <li><a href="#tests-et-validation-du-code" id="toc-tests-et-validation-du-code" class="nav-link" data-scroll-target="#tests-et-validation-du-code"><span class="header-section-number">6</span> Tests et validation du code</a>
   <ul class="collapse">
   <li><a href="#mise-en-place-des-tests" id="toc-mise-en-place-des-tests" class="nav-link" data-scroll-target="#mise-en-place-des-tests"><span class="header-section-number">6.1</span> Mise en place des tests</a></li>
   <li><a href="#vérification-des-fonctionnalités" id="toc-vérification-des-fonctionnalités" class="nav-link" data-scroll-target="#vérification-des-fonctionnalités"><span class="header-section-number">6.2</span> Vérification des fonctionnalités</a></li>
   <li><a href="#résultats-des-tests" id="toc-résultats-des-tests" class="nav-link" data-scroll-target="#résultats-des-tests"><span class="header-section-number">6.3</span> Résultats des tests</a></li>
+  <li><a href="#difficultés-rencontrées-lors-de-la-validation" id="toc-difficultés-rencontrées-lors-de-la-validation" class="nav-link" data-scroll-target="#difficultés-rencontrées-lors-de-la-validation"><span class="header-section-number">6.4</span> Difficultés rencontrées lors de la validation</a></li>
   </ul></li>
   <li><a href="#expérimentations-et-analyse-des-simulations" id="toc-expérimentations-et-analyse-des-simulations" class="nav-link" data-scroll-target="#expérimentations-et-analyse-des-simulations"><span class="header-section-number">7</span> Expérimentations et analyse des simulations</a>
   <ul class="collapse">
@@ -2405,9 +2410,9 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#discussion-des-résultats" id="toc-discussion-des-résultats" class="nav-link" data-scroll-target="#discussion-des-résultats"><span class="header-section-number">8.1</span> Discussion des résultats</a></li>
   <li><a href="#limites-du-modèle" id="toc-limites-du-modèle" class="nav-link" data-scroll-target="#limites-du-modèle"><span class="header-section-number">8.2</span> Limites du modèle</a></li>
-  <li><a href="#améliorations-possibles" id="toc-améliorations-possibles" class="nav-link" data-scroll-target="#améliorations-possibles"><span class="header-section-number">8.3</span> Améliorations possibles</a></li>
+  <li><a href="#améliorations-possibles-et-passage-vers-une-approche-dev-mode" id="toc-améliorations-possibles-et-passage-vers-une-approche-dev-mode" class="nav-link" data-scroll-target="#améliorations-possibles-et-passage-vers-une-approche-dev-mode"><span class="header-section-number">8.3</span> Améliorations possibles et passage vers une approche « dev mode »</a></li>
   </ul></li>
-  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion"><span class="header-section-number">9</span> conclusion</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion"><span class="header-section-number">9</span> Conclusion</a></li>
   </ul>
 </nav>
 </div>
@@ -2531,6 +2536,15 @@ window.Quarto = {
 </ul>
 <p>Une sixième fonction, <code>agent_step!</code>, coordonne leur exécution. Cette décomposition permet de séparer les différents mécanismes du modèle, de faciliter leur compréhension et de les tester individuellement.</p>
 <p>En Julia, le suffixe <code>!</code> nous indique par convention qu’une fonction peut modifier les objets qui lui sont transmis. C’est le cas ici, puisque ces fonctions peuvent modifier les attributs des agents ou la population du modèle.</p>
+<section id="évolution-depuis-le-prototype-initial-et-difficultés-rencontrées" class="level3" data-number="4.1.1">
+<h3 data-number="4.1.1" class="anchored" data-anchor-id="évolution-depuis-le-prototype-initial-et-difficultés-rencontrées"><span class="header-section-number">4.1.1</span> Évolution depuis le prototype initial et difficultés rencontrées</h3>
+<p>Dans notre toute première version du code, l’ensemble de la logique (vieillissement, déplacement, guérison, contagion et naissance) était regroupé dans une seule fonction <code>agent_step!</code> composée d’une succession de blocs conditionnels <code>if / elseif</code>. Ce prototype ne comportait pas encore d’état exposé (<em>Exposed</em>) ni de protections individuelles, ce qui rendait le code difficile à lire et à modifier dès que nous avons voulu enrichir le modèle.</p>
+<p>Le passage à une architecture découpée en plusieurs fonctions spécialisées nous a permis de résoudre deux problèmes concrets rencontrés lors du développement :</p>
+<ul>
+<li><strong>Gestion de la suppression d’un agent en cours de pas</strong> : dans la première version, lorsqu’un agent mourait de vieillesse ou de la maladie via <code>remove_agent!</code>, il fallait veiller à interrompre immédiatement l’exécution de <code>agent_step!</code>. En découpant le code en plusieurs fonctions, nous avons introduit un retour booléen (<code>true</code> si l’agent est supprimé, <code>false</code> sinon) afin d’éviter qu’un agent déjà retiré du modèle ne continue à se déplacer ou à se reproduire.</li>
+<li><strong>Collision de noms avec la bibliothèque <code>Agents.jl</code></strong> : en définissant notre propre fonction <code>move_agent!</code>, nous avons remarqué qu’elle portait le même nom qu’une fonction interne de <code>Agents.jl</code>, ce qui peut masquer la fonction de la bibliothèque. Une bonne pratique en Julia consiste à utiliser un nom distinct (par exemple <code>random_step!</code>) pour éviter toute ambiguïté.</li>
+</ul>
+</section>
 </section>
 <section id="vieillissement-et-mortalité-naturelle" class="level2" data-number="4.2">
 <h2 data-number="4.2" class="anchored" data-anchor-id="vieillissement-et-mortalité-naturelle"><span class="header-section-number">4.2</span> Vieillissement et mortalité naturelle</h2>
@@ -2644,7 +2658,12 @@ window.Quarto = {
 <span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <p>La fonction commence d’abord par vérifier que l’agent est infecté.Ensuite elle parcourt les individus situés sur la même case à l’aide de <code>agents_in_position</code>.</p>
 <p>Pour chaque individu susceptible, la probabilité de contamination est calculée par <code>transmission_probability</code>.</p>
-<p>Cette dernière dispose de plusieurs méthodes selon la stratégie choisie : la transmission classique ou la transmission qui prend en compte les protections individuelles.</p>
+<dl>
+<dt>Cette dernière dispose de plusieurs méthodes selon la stratégie choisie</dt>
+<dd>
+<p>la transmission classique ou la transmission qui prend en compte les protections individuelles.</p>
+</dd>
+</dl>
 <p>Si le tirage aléatoire est inférieur à la probabilité calculée, l’individu passe à l’état <code>exposed</code> et son compteur de latence est initialisé à zéro.</p>
 <p>Nous avons séparé <strong>la recherche des contacts</strong> et <strong>le calcul de la probabilité de transmission</strong> car ce choix facilite l’ajout de nouvelles stratégies et aussi dans le but d’utiliser le <em>multiple dispatch</em> dans notre projet.</p>
 </section>
@@ -2771,6 +2790,24 @@ p_{\mathrm{protected}}
 <p>Enfin, cette organisation améliore la lisibilité et la maintenance du code, c’est à dire que chaque méthode possède une responsabilité clairement définie et peut être vérifiée séparément.</p>
 <p>Le <em>multiple dispatch</em> constitue donc un choix de conception important dans notre projet. Il nous permet de comparer différentes hypothèses de transmission tout en conservant une architecture modulaire, réutilisable et adaptée aux mécanismes du langage Julia.</p>
 </section>
+<section id="piste-dextension-véritable-multiple-dispatch-avec-un-second-type-dagent" class="level2" data-number="5.5">
+<h2 data-number="5.5" class="anchored" data-anchor-id="piste-dextension-véritable-multiple-dispatch-avec-un-second-type-dagent"><span class="header-section-number">5.5</span> Piste d’extension : véritable <em>multiple dispatch</em> avec un second type d’agent</h2>
+<p>Dans notre implémentation actuelle, le <em>multiple dispatch</em> repose principalement sur le type de stratégie (<code>BasicTransmission</code> ou <code>ProtectedTransmission</code>), ce qui s’apparente à un patron de conception <em>Stratégie</em>. Pour exploiter encore davantage le <em>multiple dispatch</em> de Julia sur plusieurs arguments simultanément, nous avons exploré sur une branche parallèle l’ajout d’un second type d’agent, <code>Doctor</code>, doté d’une protection supplémentaire (<code>ppe_protection</code>) :</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@agent</span> <span class="kw">struct</span> <span class="fu">Doctor</span>(GridAgent{<span class="fl">2</span>})</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    status<span class="op">::</span><span class="dt">HealthStatus </span><span class="op">=</span> susceptible</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ... mêmes compteurs que Person ...</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    wearing_mask<span class="op">::</span><span class="dt">Bool </span><span class="op">=</span> <span class="cn">true</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    vaccinated<span class="op">::</span><span class="dt">Bool </span><span class="op">=</span> <span class="cn">true</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    ppe_protection<span class="op">::</span><span class="dt">Float64 </span><span class="op">=</span> <span class="fl">0.9</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Avec deux types d’agents (<code>Person</code> et <code>Doctor</code>), la probabilité de transmission dépend à la fois de la stratégie, du type de l’agent infecté et du type de l’agent susceptible. Plutôt que d’écrire des conditions <code>if agent isa Doctor</code>, on définit des méthodes dédiées selon le type d’agent :</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">emission_factor</span>(agent<span class="op">::</span><span class="dt">Person</span>, params) <span class="op">=</span> <span class="fu">mask_factor</span>(agent, params)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">emission_factor</span>(agent<span class="op">::</span><span class="dt">Doctor</span>, params) <span class="op">=</span> <span class="fu">mask_factor</span>(agent, params) <span class="op">*</span> (<span class="fl">1</span> <span class="op">-</span> agent.ppe_protection)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">susceptibility_factor</span>(agent<span class="op">::</span><span class="dt">Person</span>, params) <span class="op">=</span> <span class="fu">mask_factor</span>(agent, params) <span class="op">*</span> <span class="fu">vaccine_factor</span>(agent, params)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="fu">susceptibility_factor</span>(agent<span class="op">::</span><span class="dt">Doctor</span>, params) <span class="op">=</span> <span class="fu">mask_factor</span>(agent, params) <span class="op">*</span> <span class="fu">vaccine_factor</span>(agent, params) <span class="op">*</span> (<span class="fl">1</span> <span class="op">-</span> agent.ppe_protection)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Cette approche n’a pas été intégrée à la version principale du rapport car son adoption complète demanderait d’adapter plusieurs parties du projet : l’initialisation du modèle avec un type d’agent mixte <code>(StandardABM(Union{Person, Doctor}, ...))</code>, l’ajout d’un paramètre <code>n_doctors</code>, ainsi que la mise à jour des scripts de simulation et des tests existants.</p>
+</section>
 </section>
 <section id="tests-et-validation-du-code" class="level1" data-number="6">
 <h1 data-number="6"><span class="header-section-number">6</span> Tests et validation du code</h1>
@@ -2790,19 +2827,27 @@ p_{\mathrm{protected}}
 </ul>
 <p>Pour les paramètres invalides, nous utilisons notamment la macro <code>@test_throws</code>, qui vérifie qu’une erreur attendue est bien déclenchée.</p>
 <p>Par exemple :</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@test_throws</span> <span class="dt">ArgumentError</span> <span class="fu">initialize_model</span>(infectiousness <span class="op">=</span> <span class="fl">1.2</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="pp">@test_throws</span> <span class="dt">ArgumentError</span> <span class="fu">initialize_model</span>(infectiousness <span class="op">=</span> <span class="fl">1.2</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Dans cet exemple, la probabilité de transmission dépasse 1. La fonction doit donc refuser cette valeur en déclenchant une exception <code>ArgumentError</code>.</p>
 </section>
 <section id="résultats-des-tests" class="level2" data-number="6.3">
 <h2 data-number="6.3" class="anchored" data-anchor-id="résultats-des-tests"><span class="header-section-number">6.3</span> Résultats des tests</h2>
 <p>Nous avons exécuté l’ensemble des tests depuis la racine du projet avec la commande :</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">julia</span> <span class="at">--project</span><span class="op">=</span>. test/runtests.jl</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">julia</span> <span class="at">--project</span><span class="op">=</span>. test/runtests.jl</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Le résultat obtenu est le suivant :</p>
 <pre class="text"><code>Test Summary: | Pass  Total  Time
 Epidemic.jl   |   32     32  6.5s</code></pre>
 <p><strong>Les 32 tests ont été réussis, sans aucun échec</strong>, en 6,5 secondes.</p>
 <p>Ce résultat montre que les fonctionnalités couvertes par notre suite de tests se comportent conformément aux attentes.Mais il ne garantit pas l’absence de toute erreur ni la validité épidémiologique du modèle.</p>
 <p>Les tests constituent ainsi une étape essentielle de notre démarche de développement car ils nous permettent de vérifier le code et de limiter le risque de régression lors de futures modifications.</p>
+</section>
+<section id="difficultés-rencontrées-lors-de-la-validation" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="difficultés-rencontrées-lors-de-la-validation"><span class="header-section-number">6.4</span> Difficultés rencontrées lors de la validation</h2>
+<p>La mise en place des tests nous a également confrontés à deux difficultés typiques de Julia :</p>
+<ul>
+<li><strong>Remplacement de <code>@assert</code> par <code>ArgumentError</code></strong> : au début, la validation des paramètres reposait sur la macro <code>@assert</code>. Cependant, <code>@assert</code> est surtout destiné au débogage interne et génère des erreurs <code>AssertionError</code> peu explicites. Nous l’avons remplacé par une fonction <code>_require</code> qui lève systématiquement une <code>ArgumentError</code> avec un message clair, ce qui rend les tests <code>@test_throws</code> beaucoup plus fiables.</li>
+<li><strong>Rechargement des types dans l’environnement interactif (REPL)</strong> : lors de l’exécution directe des fichiers dans VS Code, redéfinir plusieurs fois le module <code>Epidemic</code> et l’énumération <code>@enum HealthStatus</code> dans la même session provoquait des erreurs de conversion de types (<code>HealthStatus</code> incompatible avec <code>Epidemic.HealthStatus</code>). Nous avons résolu ce problème en redémarrant proprement la session Julia et en exécutant les tests dans un processus neuf via <code>julia --project=. test/runtests.jl</code>.</li>
+</ul>
 </section>
 </section>
 <section id="expérimentations-et-analyse-des-simulations" class="level1" data-number="7">
@@ -2903,20 +2948,20 @@ N(t) = S(t) + E(t) + I(t) + R(t).
 <p>Ensuite, les paramètres épidémiologiques sont communs à l’ensemble de la population.Donc Le modèle ne prend pas en compte certaines différences individuelles, comme la variabilité de la contagiosité ou de la durée d’infection d’un agent à un autre.</p>
 <p>Enfin, le temps est représenté par des <em>ticks</em>, qui correspondent à des pas de simulation et non nécessairement à des jours réels. Les résultats décrivent ainsi le comportement de notre modèle, sans constituer des prévisions d’une épidémie réelle.</p>
 </section>
-<section id="améliorations-possibles" class="level2" data-number="8.3">
-<h2 data-number="8.3" class="anchored" data-anchor-id="améliorations-possibles"><span class="header-section-number">8.3</span> Améliorations possibles</h2>
-<p>On peut envisager plusieurs améliorations, par exemple:</p>
-<ul>
-<li><strong>Répéter les simulations</strong> avec différentes graines aléatoires afin d’étudier la variabilité des résultats.</li>
-<li><strong>Introduire davantage d’hétérogénéité</strong> entre les agents, notamment dans leurs déplacements et leurs caractéristiques épidémiologiques.</li>
-<li><strong>Étendre les stratégies de transmission</strong> en utilisant le multiple dispatch pour intégrer d’autres mesures de prévention.</li>
-</ul>
-<p>Ainsi ces perspectives permettraient d’enrichir le modèle tout en conservant l’organisation modulaire mise en place dans notre package Julia.</p>
+<section id="améliorations-possibles-et-passage-vers-une-approche-dev-mode" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="améliorations-possibles-et-passage-vers-une-approche-dev-mode"><span class="header-section-number">8.3</span> Améliorations possibles et passage vers une approche « dev mode »</h2>
+<p>Au-delà des pistes épidémiologiques (répétition des simulations sur plusieurs graines aléatoires et hétérogénéité des déplacements), le projet pourrait évoluer d’une logique « utilisateur » (un script conçu pour lancer nos propres expériences) vers une véritable logique « développeur » (<em>dev mode</em>), c’est-à-dire un package extensible par d’autres utilisateurs sans modifier son code source.</p>
+<p>Concrètement, cela consisterait à exposer des fonctions génériques documentées comme points d’extension. Par exemple, un utilisateur externe pourrait définir sa propre stratégie de confinement dans son propre script en créant simplement un sous-type de <code>TransmissionStrategy</code> et en ajoutant une méthode à <code>transmission_probability</code> :</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> QuarantineTransmission <span class="op">&lt;:</span><span class="dt"> TransmissionStrategy </span><span class="kw">end</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>Epidemic.<span class="fu">transmission_probability</span>(<span class="op">::</span><span class="dt">Type{QuarantineTransmission}</span>, source, target, params) <span class="op">=</span> <span class="fl">0.0</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Associée à l’intégration complète des agents Doctor et à une séparation plus stricte entre le cœur du modèle et les scripts de visualisation, cette organisation permettrait à n’importe quel utilisateur d’étendre les règles de contagion de Epidemic.jl sans toucher aux fichiers du package.</p>
 </section>
 </section>
 <section id="conclusion" class="level1" data-number="9">
-<h1 data-number="9"><span class="header-section-number">9</span> conclusion</h1>
+<h1 data-number="9"><span class="header-section-number">9</span> Conclusion</h1>
 <p>Ce projet nous a permis de développer un package Julia pour simuler la propagation d’une épidémie à l’aide d’un modèle SEIRS à base d’agents. Nous avons organisé notre code autour de fonctions spécialisées et utilisé le <em>multiple dispatch</em> pour gérer différentes stratégies de transmission. Les tests automatisés qui sont tous réussis lors de notre dernière exécution (32/32), nous ont également permis de vérifier le bon fonctionnement des principales fonctionnalités.</p>
+<p>Au-delà des résultats épidémiologiques, ce projet nous a surtout permis de découvrir la philosophie de développement en Julia : structurer le code en fonctions spécialisées plutôt qu’en longs blocs conditionnels, valider nos hypothèses par des tests automatisés et tirer parti du <em>multiple dispatch</em> pour garder un code modulaire et extensible.</p>
 <p>Les simulations réalisées ont montré l’influence des mesures de protection sur l’évolution de l’épidémie, tout en soulignant les limites d’un modèle qui se repose sur des mécanismes aléatoires.</p>
 <p>Ce projet a aussi été une expérience concrète de travail en équipe. Grâce à Git et GitHub, chacun a pu développer sur sa propre branche, envoyer ses modifications et proposer leur intégration à la branche principale à travers des <em>pull requests</em>. Cela nous a permis de mieux comprendre le développement collaboratif, la gestion des versions et l’importance de maintenir un code commun cohérent.</p>
 <p>Enfin, notre modèle pourrait être enrichi par de nouvelles stratégies de transmission et des simulations répétées afin d’approfondir l’analyse des résultats.</p>

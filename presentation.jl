@@ -1,483 +1,342 @@
 try; import KaimonSlate; catch; error("This is a Kaimon Slate notebook — running it as plain Julia needs the KaimonSlate runtime in this environment. Add it with `import Pkg; Pkg.add(\"KaimonSlate\")`, or open it in Kaimon Slate."); end; KaimonSlate.standalone!(@__MODULE__; dir=@__DIR__)
 
-#%% md id=titre title bg=midnight layout=title
+#%% md id=titre bg=aurora layout=title
 @md"""
 # 🦠 EPIDEMIC LAB
 
-**Un laboratoire interactif pour simuler une épidémie**
+### Notre interface expliquée étape par étape
 
-Modèle SEIRS · Projet Julia
+Simulation SEIRS · Julia
+
 """
 
-#%% md id=n_titre notes
+#%% md id=plan bg=nebula
 @md"""
-Bonjour. Je présente Epidemic Lab, une interface web en Julia pour simuler la propagation d'une maladie et tester des réglages.
+## Sommaire
+
+1. Présentation générale de l'interface
+2. Les quatre états de santé et leur code couleur
+3. Configuration des paramètres
+4. Lancement et contrôle de la simulation
+5. Lecture des résultats
+6. Organisation du code de l'interface
 """
 
-#%% md id=sommaire bg=nebula
+#%% md id=vue bg=midnight
 @md"""
-## 🧭 Au programme
-
-::: incremental
-1. **Le contexte** : pourquoi simuler, et avec quel modèle
-2. **L'interface** : chaque zone et chaque réglage
-3. **Une simulation** analysée résultat par résultat
-4. **La technique** : fichiers, outils et code
-5. **Le bilan** : limites et améliorations
-:::
-"""
-
-#%% md id=intro bg=midnight
-@md"""
-## 🌍 Le contexte
-
-Quand une maladie contagieuse apparaît, on se pose vite des questions : **combien** de personnes seront touchées, **à quel moment** les malades seront les plus nombreux, et **que change** une mesure de protection ?
-
-On ne peut évidemment pas faire ces essais sur de vraies personnes. Epidemic Lab crée donc une **population virtuelle** dans laquelle on fait circuler un virus, puis on observe ce qui se passe.
-
-!!! note "Une simulation n'est pas une prévision"
-    Elle montre ce qui arrive **selon les règles et les réglages choisis**.
-"""
-
-#%% md id=agents bg=midnight
-@md"""
-## 👥 Un modèle à base d'agents
-
-Chaque personne de la population est un **agent** : un petit élément indépendant, placé sur une **grille**, qui possède son propre **état de santé**.
-
-Le temps avance **jour par jour**. À chaque jour, l'état d'une personne peut changer : elle peut être touchée par la maladie, devenir contagieuse, guérir ou redevenir vulnérable.
-
-Les chiffres globaux ne sont pas calculés à l'avance : ils viennent de **l'addition de toutes les situations individuelles**. Comme le **hasard** intervient, deux lancements identiques peuvent donner des résultats différents.
-"""
-
-#%% md id=modele bg=midnight
-@md"""
-## 🔁 Le cycle SEIRS
-
-![Cycle SEIRS](images_presentation/schema_seirs.png){width=100%}
-
-Le nom **SEIRS** décrit le parcours d'une personne : **S**ain, **E**xposé, **I**nfecté, **R**établi, puis de nouveau **S**ain. Ce dernier retour signifie que la protection obtenue après la guérison **n'est pas définitive**.
-"""
-
-#%% md id=etats_def bg=midnight
-@md"""
-## 🚦 Les quatre états
-
-🔵 **Sain** : la personne n'est pas malade, mais elle peut être contaminée.
-
-🟠 **Exposé** : elle a attrapé le virus, mais la maladie **incube**. Cette période correspond à la **latence**.
-
-🔴 **Infecté** : elle est malade et peut **transmettre** le virus aux autres. C'est l'état qu'on cherche à limiter.
-
-🟢 **Guéri** : elle est **immunisée** pendant un certain temps, avant de redevenir saine.
-"""
-
-#%% md id=p_interface bg=ocean layout=section
-@md"""
-# L'interface
-
-Chaque zone, chaque réglage
-"""
-
-#%% md id=usage bg=midnight
-@md"""
-## 🎯 Le principe d'utilisation
-
-![Étapes](images_presentation/schema_usage.png){width=100%}
-
-L'utilisateur **règle** la population et le virus, **lance** la simulation, **observe** son évolution, puis **modifie** un réglage pour comparer. C'est cette boucle qui transforme l'application en véritable **laboratoire**.
-"""
-
-#%% md id=vue bg=nebula
-@md"""
-## 🖥️ La page complète
+## 1 · Présentation générale de l'interface
 
 :::: columns
-::: {.column width="50%"}
-![Page numérotée](images_presentation/page_complete.png){height=520}
+::: {.column width="40%"}
+![Interface numérotée](images_presentation/page_numerotee.png){width=100%}
 :::
 ::: column
-La page est organisée en **deux parties** : les commandes à gauche, les résultats à droite.
+| N° | Zone | À quoi elle sert |
+|:-:|---|---|
+| **1** | Panneaux de réglage | choisir les paramètres |
+| **2** | LANCER / PAUSE | contrôler la simulation |
+| **3** | Ligne d'état | savoir où on en est |
+| **4** | Cartes | compter les personnes |
+| **5** | Barre de progression | voir l'avancement |
+| **6** | Grille | voir chaque personne |
+| **7** | Journal | suivre les événements |
+| **8** | Courbes | voir l'évolution |
 
-1. Réglages
-2. Lancer et Pause
-3. Ligne d'état
-4. États de santé
-5. Indicateurs
-6. Barre de progression
-7. Grille
-8. Journal
-9. Courbes
+**Le parcours** : régler → lancer → observer.
 :::
 ::::
 """
 
-#%% md id=entete bg=nebula layout=center
+#%% md id=seirs bg=midnight
 @md"""
-## ✨ L'en-tête
+## 2 · Les quatre états de santé et leur code couleur
 
-![En-tête](images_presentation/titre_appli.png){width=55%}
+![Cycle SEIRS](images_presentation/schema_seirs.png){width=100%}
 
-L'en-tête annonce le nom de l'application, **Epidemic Lab**, et le modèle utilisé, **SEIRS**. Les couleurs violettes et les cartes aux coins arrondis sont définies dans le fichier **style.css**, ce qui donne à toute la page une apparence cohérente.
-
-La page s'ouvre dans un navigateur à l'adresse `127.0.0.1:8080` : elle est servie par **mon propre ordinateur**.
+Les **mêmes couleurs** sont utilisées dans les cartes, sur la grille et dans les courbes.
 """
 
-#%% md id=population bg=midnight
+#%% md id=pop bg=midnight
 @md"""
-## 🌍 La population
+## 3 · Configuration des paramètres
+
+## 3.1 ·  🌍 la population
 
 :::: columns
-::: {.column width="36%"}
-![Population](images_presentation/population.png){width=92%}
+::: {.column width="26%"}
+![Population](images_presentation/params_pop.png){width=100%}
 :::
 ::: column
-**Population** (10 à 300) fixe le nombre de personnes au départ.
+| Curseur | Paramètre | Signification |
+|---|---|---|
+| **Population** | `n_agents` | nombre de personnes au départ |
+| **Infectés initiaux** | `initial_infected` | personnes déjà en état I au départ |
 
-**Infectés initiaux** (0 à 50) fixe le nombre de personnes déjà malades au **jour 0**.
+Ces deux valeurs fixent la **situation de départ**, avant le premier pas.
 
-Dans l'exemple étudié, on a **80 personnes** dont **45 infectées** : plus de la moitié de la population est malade dès le début. C'est un scénario **très sévère**, choisi pour observer une épidémie déjà bien installée.
+!!! note "Population de départ"
+    Le modèle gère naissances et décès : l'effectif **change** au cours du temps.
 :::
 ::::
 """
 
 #%% md id=virus bg=midnight
 @md"""
-## 🧬 La transmission
+## 3.2 · 🦠 le virus
 
 :::: columns
-::: {.column width="30%"}
-![Virus](images_presentation/virus.png){width=90%}
+::: {.column width="23%"}
+![Virus](images_presentation/params_virus.png){width=100%}
 :::
 ::: column
-**Contagiosité** (ici **0,65**) : règle la facilité avec laquelle le virus passe d'une personne à une autre. Plus la valeur est proche de 1, plus la transmission est facile.
+| Curseur | Paramètre | Question à laquelle il répond |
+|---|---|---|
+| **Contagiosité** | `infectiousness` | Quelle chance de transmettre lors d'un contact ? |
+| **Latence** | `latency_period` | Combien de temps avant d'être contagieux ? |
+| **Durée infection** | `duration` | Combien de temps reste-t-on infecté ? |
+| **Guérison** | `chance_recover` | Quelle chance de survivre à l'infection ? |
+| **Immunité** | `immunity_duration` | Combien de temps reste-t-on protégé ? |
 
-**Latence** (ici **8 jours**) : c'est le temps d'incubation. Une personne exposée ne devient infectée qu'après ce délai, ce qui crée un **décalage** entre la contamination et la maladie.
-:::
-::::
-"""
-
-#%% md id=virus2 bg=midnight
-@md"""
-## ⏳ La maladie et l'immunité
-
-:::: columns
-::: {.column width="30%"}
-![Virus](images_presentation/virus.png){width=90%}
-:::
-::: column
-**Durée infection** (ici **25 jours**) : le temps pendant lequel une personne reste malade.
-
-**Guérison** (ici **0,6**) : la chance de guérir. Avec cette valeur, on s'attend à environ **6 guérisons sur 10** à la fin de la maladie.
-
-**Immunité** (ici **40 jours**) : la durée de protection après la guérison. Passé ce délai, la personne peut **retomber malade**.
+- Les **probabilités** vont de 0 à 1
+- Les **durées** se comptent en **pas de simulation** (affichés « jours »)
 :::
 ::::
 """
 
 #%% md id=protection bg=midnight
 @md"""
-## 🛡️ La protection
+## 3.3 · 🛡️ la protection
 
 :::: columns
-::: {.column width="32%"}
-![Protection](images_presentation/protection.png){width=90%}
+::: {.column width="27%"}
+![Protection](images_presentation/params_protection.png){width=100%}
 :::
 ::: column
-**Masques** (ici **0,5**) : représente le port du masque, qui vise à **freiner la transmission**.
+| Réglage | Effet dans le modèle |
+|---|---|
+| **Masques** | port du masque par les agents (`wearing_mask`) |
+| **Vaccination** | agents vaccinés (`vaccinated`) |
+| **Stratégie** | façon de calculer le risque de transmission |
 
-**Vaccination** (ici **0,6**) : représente la part de protection par le vaccin, qui vise à **préserver les personnes saines**.
+### Le menu « Stratégie »
+- **Classique** : seul le virus compte
+- **Protégée** : les masques et les vaccins réduisent le risque
 
-**Stratégie de transmission** : une liste propose **Classique** ou **Protégée**. On peut ainsi comparer deux manières de transmettre le virus sans toucher aux autres réglages.
+```julia
+struct BasicTransmission     <: TransmissionStrategy end
+struct ProtectedTransmission <: TransmissionStrategy end
+```
+
+!!! warning "Important"
+    En stratégie **Classique**, les masques et la vaccination ne changent pas la probabilité de transmission.
 :::
 ::::
 """
 
 #%% md id=rythme bg=midnight
 @md"""
-## ⏱️ Le rythme
+## 3.4 ·  ⏱️ le rythme
 
 :::: columns
-::: {.column width="34%"}
-![Rythme](images_presentation/rythme.png){width=92%}
+::: {.column width="28%"}
+![Rythme](images_presentation/params_rythme.png){width=100%}
 :::
 ::: column
-**Vitesse** (1 à 10) règle la rapidité de l'animation à l'écran. Une vitesse faible permet de commenter chaque étape, une vitesse élevée donne rapidement le résultat.
+| Curseur | Effet |
+|---|---|
+| **Vitesse** | rapidité de l'animation à l'écran |
+| **Durée (jours)** | nombre de pas à simuler |
 
-**Durée (jours)** (20 à 200) fixe la longueur de la période simulée. Ici, **50 jours**. Une durée plus longue permet d'observer le retour à l'état sain, puis d'éventuelles **nouvelles vagues**.
+- La **Vitesse** change l'affichage, **pas le résultat**
+- Un « jour » est un **tick** : un pas de calcul, pas forcément un jour réel
 :::
 ::::
 """
 
 #%% md id=boutons bg=midnight
 @md"""
-## ▶️ Les deux boutons
+## 4 · Lancement et controle de la simulation 
+## 4.1 · Les boutons
 
 :::: columns
-::: {.column width="32%"}
-![Boutons](images_presentation/boutons.png){width=92%}
+::: {.column width="28%"}
+![Boutons](images_presentation/boutons.png){width=100%}
 :::
 ::: column
-**LANCER** crée une simulation avec les réglages affichés et la fait avancer jour après jour. La page reste utilisable pendant ce temps.
+| Bouton | Action |
+|---|---|
+| ▶ **LANCER** | lit les réglages, crée un **nouveau modèle**, puis démarre les pas |
+| ⏯ **PAUSE** | suspend la boucle ; le modèle reste en mémoire et peut reprendre |
 
-**PAUSE** suspend une simulation **en cours**. Un second clic la fait **reprendre** au même jour. C'est très pratique pour s'arrêter au moment du pic et l'expliquer.
+Les réglages sont pris en compte au moment du clic sur **LANCER**.
 :::
 ::::
-
-![États des boutons](images_presentation/schema_boutons.png){width=75%}
 """
 
-#%% md id=p_resultats bg=aurora layout=section
+#%% md id=flux bg=midnight
 @md"""
-# Une simulation analysée
+## 4.2 · Du clic à l'écran
 
-80 personnes · 45 infectés · 50 jours
+![Du clic à l'affichage](images_presentation/schema_clic.png){width=100%}
+
+Les étapes 4 et 5 sont **répétées** jusqu'à la durée choisie.
+
+```julia
+# schéma simplifié de la boucle
+model = initialize_model(; reglages...)
+for tick in 1:duree
+    step!(model, 1)      # chaque agent exécute agent_step!
+    afficher(model)      # l'écran est mis à jour
+end
+```
 """
 
-#%% md id=statut_etats bg=midnight
+#%% md id=etat bg=midnight
 @md"""
-## 🔢 La situation finale
+## 5 · Lectures des résultats 
+## 5.1 · État et progression
 
-![États](images_presentation/etats.png){width=90%}
+![Ligne d'état](images_presentation/etat.png){width=85%}
 
-La **ligne d'état** indique que la simulation est **terminée**, au jour 50 sur 50, avec **59 décès**. Les quatre cartes donnent la répartition des vivants : **68 sains**, **3 exposés**, **15 infectés** et **24 guéris**.
+![Barre de progression](images_presentation/progression.png){width=85%}
 
-L'épidémie **n'est donc pas finie** : 18 personnes portent encore le virus et peuvent entretenir la transmission.
+| Élément | Ce qu'il indique |
+|---|---|
+| **Statut** | si la simulation tourne ou est terminée |
+| **Jour x / N** | pas actuel sur le nombre total choisi |
+| **Décès** | nombre de personnes retirées du modèle par décès |
+| **Barre** | la même avancée, sous forme visuelle |
 """
 
-#%% md id=indicateurs bg=midnight
+#%% md id=compteurs bg=midnight
 @md"""
-## 🏔️ Les indicateurs
+## 5.2 · Les compteurs
 
-![Indicateurs](images_presentation/indicateurs.png){width=90%}
+![Compteurs](images_presentation/compteurs.png){width=100%}
 
-Le **pic d'infection** atteint **62 personnes** au **jour 24** : c'est le moment le plus critique. Les **59 décès** sont le total cumulé depuis le début.
+La fonction `count_health_status` parcourt les agents et les classe par état.
 
-Les **22 % d'immunisés** représentent la part des vivants actuellement protégés (24 sur 110). En dessous, la **barre de progression** entièrement remplie confirme que les 50 jours sont écoulés.
+| Carte | État | Couleur |
+|---|:-:|---|
+| **Sains** | S | bleu |
+| **Exposés** | E | orange |
+| **Infectés** | I | rouge |
+| **Guéris** | R | vert |
+
+"""
+
+#%% md id=deces bg=midnight
+@md"""
+## 5.3 · Décès et immunité
+
+![Décès et immunisés](images_presentation/indicateurs.png){width=60%}
+
+| Carte | Ce qu'elle mesure |
+|---|---|
+| 💀 **Décès** | agents retirés du modèle : maladie ou vieillesse |
+| 🛡️ **Immunisés** | part de la population actuellement protégée, en pourcentage |
+
+Un agent guéri n'est immunisé **que temporairement** : après la durée d'immunité, il redevient sain.
 """
 
 #%% md id=grille bg=midnight
 @md"""
-## 🗺️ La grille de la population
+## 5.4 · La grille
 
 :::: columns
-::: {.column width="48%"}
-![Grille](images_presentation/grille.png){height=440}
+::: {.column width="46%"}
+![Grille](images_presentation/grille.png){width=92%}
 :::
 ::: column
-Chaque **point** représente une personne, et sa **couleur** donne son état :
+**Un point = une personne.** Sa couleur = son état.
 
-- 🔵 saine
-- 🟠 exposée
-- 🔴 infectée
-- 🟢 guérie
+🔵 sain · 🟠 exposé · 🔴 infecté · 🟢 guéri
 
-La grille apporte une information que les chiffres ne donnent pas : la **position** des malades. On voit des **groupes** de points rouges et verts, surtout vers le bas, et des **cases vides**.
+::: incremental
+- **Bords périodiques** : sortir à droite, c'est revenir à gauche
+- **Déplacement** : marche aléatoire d'une case à l'autre
+- **Contact** : la transmission se fait entre agents sur la **même case**
+:::
 :::
 ::::
 """
 
 #%% md id=journal bg=midnight
 @md"""
-## 📰 Le journal
+## 5.5 · Le  journal
 
 :::: columns
 ::: {.column width="40%"}
-![Journal](images_presentation/journal.png){width=94%}
+![Journal](images_presentation/journal.png){width=100%}
 :::
 ::: column
-Le journal **raconte** la simulation en phrases. Il se lit **de bas en haut**, car le message le plus récent est placé en premier.
+Le journal est un **fil d'événements datés** : il raconte la simulation avec des phrases.
 
-- **Jour 0** : départ avec 45 infectés sur 80 personnes
-- **Jour 0** : **alerte**, plus de 30 % d'infectés
-- **Jour 1** : annonce d'un pic passé
-- **Jour 1** : premier décès
+- chaque ligne commence par le **jour** de l'événement
+- les messages les plus **récents** sont en haut
+- il signale les moments importants : départ, alerte, décès…
 
-L'alerte se déclenche immédiatement, puisque **56 %** de la population est malade.
+!!! note "Complément des chiffres"
+    Les cartes montrent **l'état actuel**, le journal garde **la mémoire** de ce qui s'est passé.
 :::
 ::::
 """
 
 #%% md id=courbes bg=midnight
 @md"""
-## 📈 Les courbes d'évolution
+## 5.6 ·Les courbes
 
-![Courbes](images_presentation/courbes.png){width=82%}
+![Courbes](images_presentation/courbes.png){width=80%}
 
-L'axe horizontal représente les **jours**, l'axe vertical le **nombre de personnes**. Chaque état a sa **courbe** et l'**étoile** marque le pic d'infection.
+- **Axe horizontal** : le temps (jours) · **axe vertical** : le nombre de personnes
+- **Une courbe par état**, avec les mêmes couleurs que la grille
+- À chaque pas, les effectifs sont **enregistrés** puis ajoutés aux courbes
 """
 
-#%% md id=phase1 bg=midnight
+#%% md id=archi bg=midnight
 @md"""
-## 1️⃣ Jours 0 à 8 : l'incubation
+## 6 · Organisation du code de l'interface
 
-L'épidémie démarre avec **45 infectés**. Pendant les premiers jours, la courbe rouge reste presque **stable**, autour de 43.
-
-Dans le même temps, la courbe orange **monte rapidement** : de nouvelles personnes sont contaminées, mais elles sont encore en période d'incubation. La courbe bleue des personnes saines **baisse** au début.
-
-::: step
-La maladie se propage donc **avant d'être visible** dans le nombre de malades.
-:::
-"""
-
-#%% md id=phase2 bg=midnight
-@md"""
-## 2️⃣ Jours 8 à 24 : la montée
-
-Une fois les **8 jours de latence** écoulés, les personnes exposées deviennent infectées. La courbe rouge **grimpe** : elle dépasse 50 vers le jour 10, puis continue lentement.
-
-Elle atteint son **maximum de 62** au **jour 24**. Aucune guérison n'apparaît encore : la courbe verte reste à **zéro**, car la maladie dure 25 jours.
-
-::: step
-C'est la période où les **mesures de protection** seraient les plus utiles.
-:::
-"""
-
-#%% md id=phase3 bg=midnight
-@md"""
-## 3️⃣ Jour 25 : le grand tournant
-
-Entre le jour 24 et le jour 25, la courbe rouge **chute brutalement**, de 62 à 28 environ. Au même moment, la courbe verte **saute** de 0 à 20.
-
-L'explication : les personnes malades depuis le début arrivent **ensemble** à la fin des **25 jours** d'infection. Une partie guérit, le reste quitte les infectés.
-
-::: step
-Environ 20 guérisons pour 34 sorties : c'est proche du réglage de guérison de **0,6**.
-:::
-"""
-
-#%% md id=phase4 bg=midnight
-@md"""
-## 4️⃣ Jours 26 à 50 : le reflux
-
-Après la chute, les infectés **remontent** jusqu'à 35 environ vers le jour 32 : les personnes contaminées plus tard tombent malades à leur tour. C'est un **petit rebond**.
-
-Ensuite, la courbe rouge **descend** jusqu'à 15. Les exposés deviennent rares et les guéris se stabilisent autour de 24.
-
-::: step
-L'épidémie **ralentit**, mais elle n'a pas disparu au jour 50.
-:::
-"""
-
-#%% md id=comparaison bg=midnight
-@md"""
-## ⚖️ Comparer deux simulations
-
-| | Simulation A | Simulation B |
-|---|---|---|
-| Population | 150 | 80 |
-| Infectés au départ | 10 (7 %) | 45 (56 %) |
-| Pic d'infection | 29 | 62 |
-| Jour du pic | 23 | 24 |
-| Décès | 81 | 59 |
-| Immunisés à la fin | 5 % | 22 % |
-
-Avec beaucoup de malades au départ, le **pic** est bien plus haut. Attention : **la population change aussi** entre A et B, et le hasard intervient. Pour isoler l'effet d'un réglage, il faut n'en modifier **qu'un seul** et répéter l'essai.
-"""
-
-#%% md id=p_technique bg=ocean layout=section
-@md"""
-# La technique
-
-Comment l'application est construite
-"""
-
-#%% md id=fichiers bg=midnight
-@md"""
-## ⚙️ L'organisation du projet
-
-![Fichiers](images_presentation/schema_fichiers.png){width=74%}
-
-Le projet est découpé en fichiers qui ont chacun **un rôle** : le modèle, la simulation, les graphiques, la page web et le style. Ce découpage rend le code plus **lisible** et plus facile à **corriger**.
-"""
-
-#%% md id=outils bg=midnight
-@md"""
-## 🧰 Les outils utilisés
-
-| Outil | Rôle dans le projet |
+| Fichier dans `src/interface/` | Rôle |
 |---|---|
-| **Julia** | le langage de programmation |
-| **Agents.jl** | le modèle à base d'agents et la grille |
-| **Random** | la part de hasard |
-| **WGLMakie** | la grille et les courbes dans le navigateur |
-| **Bonito** | les curseurs, les boutons, les cartes et le serveur |
-| **CSS** | les couleurs et la mise en page |
-
-Toute l'application est ainsi écrite en **Julia**, avec un peu de CSS pour l'apparence.
+| `interface_web.jl` | la page web : commandes et affichage |
+| `visualisation.jl` | graphiques |
+| `style.css` | couleurs et mise en page |
 """
 
-#%% md id=flux bg=midnight
+#%% md id=recap bg=nebula
 @md"""
-## 🔄 Du clic à l'affichage
+## Conclusion : bilan et perspectives
 
-![Trajet des données](images_presentation/schema_flux.png){width=100%}
-
-Quand on clique, les valeurs des **curseurs** sont utilisées par la simulation. Celle-ci met à jour des **observables**, des valeurs surveillées : chaque changement **redessine** automatiquement la partie concernée, sans recharger la page.
-"""
-
-#%% md id=code bg=midnight
-@md"""
-## 💻 Un extrait de code
-
-```julia
-progression = map(sim.progression, sim.alerte_prog) do p, alerte
-    couleur = alerte ? "linear-gradient(90deg,#f43f5e,#fb923c)" :
-                       "linear-gradient(90deg,#7c5cff,#38bdf8)"
-    barre(p, couleur; style="margin-bottom:18px")
-end
-```
-
-La fonction `map` **surveille** deux valeurs : l'avancement et l'alerte. Dès que l'une change, la barre est reconstruite. Sa couleur est **violet et bleu** en temps normal, **rouge et orange** en cas d'alerte.
-"""
-
-#%% md id=limites bg=midnight
-@md"""
-## 🔍 Les limites observées
-
-::: incremental
-- Le **total** des vivants et des décès dépasse la population de départ : ce point reste **à vérifier** dans le modèle
-- Le **journal** annonce un pic passé au jour 1, alors que le maximum arrive au **jour 24**
-- La **grille** est légèrement coupée en haut et à droite
-- La **légende** des courbes est peu lisible sur le fond foncé
+:::: columns
+::: column
+### ✅ Bilan
+- Interface interactive
+- Paramètres configurables
+- Suivi en temps réel
+- Visualisation des résultats
 :::
+::: column
+### 🔧 Améliorations
+- Corriger les bords de la grille
+- Déplacer la légende
+- Adapter l'affichage aux écrans
+- Fluidifier la simulation
+:::
+::: column
+### 🚀 Perspectives
+- Comparer plusieurs scénarios
+- Exporter les résultats
+- Ajouter des indicateurs
+- Sauvegarder les simulations
+:::
+::::
+
+**Epidemic Lab constitue une première version fonctionnelle d'un simulateur épidémique interactif. Le projet permet déjà de configurer une population, de suivre la propagation d'une maladie et d'observer son évolution grâce à une interface dédiée. Les prochaines améliorations viseront à rendre l'outil plus ergonomique, plus robuste et plus complet, tout en renforçant les possibilités d'analyse et de comparaison des scénarios.**
 """
 
-#%% md id=pistes bg=midnight
-@md"""
-## 🚀 Les améliorations possibles
-
-**Comparer** deux simulations sur le même graphique permettrait de voir immédiatement l'effet d'une mesure.
-
-**Répéter** une simulation plusieurs fois et calculer une moyenne réduirait l'influence du hasard.
-
-**Exporter** les résultats dans un fichier faciliterait leur analyse dans un rapport.
-
-Enfin, **corriger** les limites précédentes rendrait l'application plus fiable.
-"""
-
-#%% md id=conclusion bg=nebula
-@md"""
-## ✅ Conclusion
-
-Epidemic Lab rend un modèle épidémiologique **visible et manipulable**. L'utilisateur choisit ses réglages, lance la simulation et suit ses effets sous quatre formes : des **chiffres**, une **grille**, des **courbes** et un **journal**.
-
-L'exemple étudié montre l'importance des **délais** : l'incubation retarde la montée, et la durée de la maladie explique le tournant du jour 25.
-"""
-
-#%% md id=fin bg=aurora layout=title
-@md"""
-# Merci ! 🙏
-
-**Place à la démonstration et à vos questions**
-"""
-
-#%% md id=n_fin collapsed notes
-@md"""
-Démonstration : 80 personnes, 45 infectés, lancer, mettre en pause vers le jour 24 pour montrer le pic, puis reprendre.
-"""
 
 # ╔═╡ Slate.config · per-notebook settings (Settings panel)
-#   docid = 89fa3e64-c8f4-48d5-84e0-c316bdd0a193
+#   docid = 9fd58eff-3012-4c12-a561-b3970c3d8e36
 #   format = 2
 # ╚═╡

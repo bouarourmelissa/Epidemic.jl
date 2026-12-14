@@ -10,6 +10,9 @@ format:
     embed-resources: true
 execute:
   warning: false
+editor: 
+  markdown: 
+    wrap: 72
 ---
 
 ```{=html}
@@ -24,76 +27,103 @@ execute:
 </div>
 ```
 
-
 {{< pagebreak >}}
 
 # Introduction
 
-Ce rapport présente Epidemic.jl, un package Julia qui simule la propagation d’une épidémie à l’aide d’un modèle 
-à base d’agents (ABM), construit avec la bibliothèque Agents.jl. Chaque personne est un agent qui se déplace sur 
-une grille et peut infecter ses voisins. On observe ensuite ce qui se passe à l’échelle de la population.
+Ce rapport présente Epidemic.jl, un package Julia qui simule la
+propagation d’une épidémie à l’aide d’un modèle à base d’agents (ABM),
+construit avec la bibliothèque Agents.jl. Chaque personne est un agent
+qui se déplace sur une grille et peut infecter ses voisins. On observe
+ensuite ce qui se passe à l’échelle de la population.
 
 ## Objectif du projet
 
-L’objectif de ce projet est de modéliser la propagation d’une maladie infectieuse au sein d’une population afin
- d’étudier comment des règles simples à l’échelle individuelle (déplacement, contact, transmission, guérison) 
- produisent une dynamique collective, comme le pic épidémique ou la proportion finale d’individus touchés. 
- Ce travail consiste à implémenter, avec Agents.jl, un package Julia complet et reproductible,
- puis à analyser l’effet de ses principaux paramètres sur l’évolution de l’épidémie.
+L’objectif de ce projet est de modéliser la propagation d’une maladie
+infectieuse au sein d’une population afin d’étudier comment des règles
+simples à l’échelle individuelle (déplacement, contact, transmission,
+guérison) produisent une dynamique collective, comme le pic épidémique
+ou la proportion finale d’individus touchés. Ce travail consiste à
+implémenter, avec Agents.jl, un package Julia complet et reproductible,
+puis à analyser l’effet de ses principaux paramètres sur l’évolution de
+l’épidémie.
 
 # Le modèle SEIRS
 
 Le modèle SEIRS répartit la population en quatre compartiments :
 
 - **S** (*Susceptible*) : individu sain, pouvant être infecté ;
-- **E** (*Exposed*) : individu infecté mais pas encore contagieux (période d'incubation) ;
+- **E** (*Exposed*) : individu infecté mais pas encore contagieux
+  (période d'incubation) ;
 - **I** (*Infectious*) : individu infecté et contagieux ;
 - **R** (*Recovered*) : individu guéri, temporairement immunisé.
-
 
 # Architecture du package Julia
 
 ## Organisation du projet
 
-
-On a développé le projet *Epidemic.jl* sous la forme d'un package Julia afin de séparer la définition du modèle, l'exécution des simulations et la validation du code. Cette organisation facilite la maintenance, la réutilisation et l'évolution du programme.
+On a développé le projet *Epidemic.jl* sous la forme d'un package Julia
+afin de séparer la définition du modèle, l'exécution des simulations et
+la validation du code. Cette organisation facilite la maintenance, la
+réutilisation et l'évolution du programme.
 
 Le projet s'appuie principalement sur les fichiers suivants :
 
-- **`src/Epidemic.jl`** : définit le module principal et les fonctionnalités accessibles aux utilisateurs.
-- **`src/model_agent.jl`** : contient les types, les paramètres et les fonctions qui décrivent les dynamiques individuelles.
-- **`examples/simulation_seirs.jl`** : permet d'exécuter des simulations et de comparer les différentes stratégies de transmission.
+- **`src/Epidemic.jl`** : définit le module principal et les
+  fonctionnalités accessibles aux utilisateurs.
+- **`src/model_agent.jl`** : contient les types, les paramètres et les
+  fonctions qui décrivent les dynamiques individuelles.
+- **`examples/simulation_seirs.jl`** : permet d'exécuter des simulations
+  et de comparer les différentes stratégies de transmission.
 - **`test/test_seirs.jl`** : regroupe les tests automatisés du modèle.
 - **`test/runtests.jl`** : permet d'exécuter l'ensemble des tests.
 - **`Project.toml`** : décrit le package et ses dépendances.
 
-Cette strucuture  distingue trois aspects essentiels du développement : **l'implémentation du modèle, son utilisation et la vérification de son fonctionnement**
-
+Cette strucuture distingue trois aspects essentiels du développement :
+**l'implémentation du modèle, son utilisation et la vérification de son
+fonctionnement**
 
 ## Le module principal `Epidemic.jl`
-Le fichier `Epidemic.jl` constitue le point d'entrée du package. Il définit le module `Epidemic`, importe notamment les bibliothèques nécessaires au modèle et charge les fichiers qui contient son implémentation.
 
-L'instruction suivante nous permet d'intégrer le code du modèle dans le module :
-```{.julia}
+Le fichier `Epidemic.jl` constitue le point d'entrée du package. Il
+définit le module `Epidemic`, importe notamment les bibliothèques
+nécessaires au modèle et charge les fichiers qui contient son
+implémentation.
+
+L'instruction suivante nous permet d'intégrer le code du modèle dans le
+module :
+
+``` julia
 include("model_agent.jl")
 ```
-Le mot-clé export rend certaines fonctionnalités directement accessibles après l'instruction using Epidemic.D'ailleurs c'est le cas de Person, ModelParams, initialize_model et agent_step!.
 
-Ainsi cette organisation nous permet d'utiliser le modèle depuis un script externe sans avoir à charger individuellement les fichiers qui composent le package.
+Le mot-clé export rend certaines fonctionnalités directement accessibles
+après l'instruction using Epidemic.D'ailleurs c'est le cas de Person,
+ModelParams, initialize_model et agent_step!.
 
+Ainsi cette organisation nous permet d'utiliser le modèle depuis un
+script externe sans avoir à charger individuellement les fichiers qui
+composent le package.
 
-## Représentation des agents et des paramètres 
-Le fonctionnementdu modèle repose principalement sur deux structures : `Person` et `ModelParams`. 
+## Représentation des agents et des paramètres
+
+Le fonctionnementdu modèle repose principalement sur deux structures :
+`Person` et `ModelParams`.
 
 ### La structure `Person`
 
-La structure `Person` est  définie à l'aide de la macro `@agent` qui  représente un individu de la population. Elle s'appuie sur `GridAgent{2}`, qui nous permet de placer les agents dans un espace à deux dimensions.
+La structure `Person` est définie à l'aide de la macro `@agent` qui
+représente un individu de la population. Elle s'appuie sur
+`GridAgent{2}`, qui nous permet de placer les agents dans un espace à
+deux dimensions.
 
 Chaque agent possède plusieurs attributs :
 
-- **`status`** : c'est l'état épidémiologique de l'individu (S, E, I ou R).
+- **`status`** : c'est l'état épidémiologique de l'individu (S, E, I ou
+  R).
 - **`exposure_timer`** : durée écoulée depuis l'exposition au virus.
-- **`infection_timer`** : durée écoulée depuis le début de l'état infectieux.
+- **`infection_timer`** : durée écoulée depuis le début de l'état
+  infectieux.
 - **`immunity_timer`** : durée écoulée depuis la guérison.
 - **`age`** : âge de l'agent, exprimé en pas de simulation.
 - **`wearing_mask`** : indique si l'agent porte un masque.
@@ -101,32 +131,46 @@ Chaque agent possède plusieurs attributs :
 
 Les quatre états de santé sont définis par une énumération :
 
-```{.julia}
+``` julia
 @enum HealthStatus susceptible exposed infected recovered
 ```
-L'utilisation de `@enum` nous  permet de représenter explicitement les états possibles et d'éviter de manipuler des chaînes de caractères pour identifier la situation sanitaire d'un individu.
 
+L'utilisation de `@enum` nous permet de représenter explicitement les
+états possibles et d'éviter de manipuler des chaînes de caractères pour
+identifier la situation sanitaire d'un individu.
 
 ### La structure de `ModelParams`
-La structure `ModelParams` regroupe les paramètres qui gouvernent le fonctionnement de la simulation.
 
-Elle contient notamment la probabilité de transmission, les durées de latence, d'infection et d'immunité, la probabilité de guérison, les paramètres démographiques ainsi que les caractéristiques liées aux masques et à la vaccination.
+La structure `ModelParams` regroupe les paramètres qui gouvernent le
+fonctionnement de la simulation.
 
-Elle conserve également le type de stratégie de transmission sélectionné.
+Elle contient notamment la probabilité de transmission, les durées de
+latence, d'infection et d'immunité, la probabilité de guérison, les
+paramètres démographiques ainsi que les caractéristiques liées aux
+masques et à la vaccination.
 
-Cette séparation entre `Person` et `ModelParams` permet de distinguer les **caractéristiques propres à chaque individu** des **règles communes qui déterminent l'évolution de la population**.
+Elle conserve également le type de stratégie de transmission
+sélectionné.
+
+Cette séparation entre `Person` et `ModelParams` permet de distinguer
+les **caractéristiques propres à chaque individu** des **règles communes
+qui déterminent l'évolution de la population**.
 
 ## Initialsation du modèle
 
-La fonction `initialize_model` constitue le point d'entrée pour créer une nouvelle simulation.
+La fonction `initialize_model` constitue le point d'entrée pour créer
+une nouvelle simulation.
 
-Elle réalise plusieurs opérations : d'abord la création de l'espace de simulation,  ensuite l'initialisation des paramètres,et puis la construction du modèle et la génération de la population initiale.
+Elle réalise plusieurs opérations : d'abord la création de l'espace de
+simulation, ensuite l'initialisation des paramètres,et puis la
+construction du modèle et la génération de la population initiale.
 
-Elle nous permet notamment de préciser le nombre d'agents, le nombre initial d'infectés et la stratégie de transmission utilisée.
+Elle nous permet notamment de préciser le nombre d'agents, le nombre
+initial d'infectés et la stratégie de transmission utilisée.
 
 Par exemple :
 
-```{.julia}
+``` julia
 model = initialize_model(
     n_agents = 150,
     initial_infected = 10,
@@ -134,25 +178,43 @@ model = initialize_model(
     strategy = BasicTransmission
 )
 ```
-Dans cette configuration,on démarre la simulation avec 150 individus, dont 10  sont infectés, et on utilise la stratégie de transmission classique.
 
-Nous avons également intégré une validation des paramètres à l'aide des fonctions `_require` et `_is_probability`. Ces vérifications nous permetterons de contrôler que les probabilités appartiennent à l'intervalle $[0,1]$,que les durées sont strictement positives et que le nombre initial d'infectés ne dépasse pas la population initiale.
+Dans cette configuration,on démarre la simulation avec 150 individus,
+dont 10 sont infectés, et on utilise la stratégie de transmission
+classique.
 
-En cas de paramètre invalide, une exception `ArgumentError` est déclenchée afin de signaler clairement le problème.
+Nous avons également intégré une validation des paramètres à l'aide des
+fonctions `_require` et `_is_probability`. Ces vérifications nous
+permetterons de contrôler que les probabilités appartiennent à
+l'intervalle $[0,1]$,que les durées sont strictement positives et que le
+nombre initial d'infectés ne dépasse pas la population initiale.
 
-Enfin, on a utilisé un générateur pseudo-aléatoire initialisé avec une graine (`seed`)  qui nous permet de reproduire les résultats d'une simulation pour une même configuration et un même environnement logiciel.
+En cas de paramètre invalide, une exception `ArgumentError` est
+déclenchée afin de signaler clairement le problème.
 
-Ces choix visent à rendre le code **plus robuste, réutilisable et facile à tester**.
+Enfin, on a utilisé un générateur pseudo-aléatoire initialisé avec une
+graine (`seed`) qui nous permet de reproduire les résultats d'une
+simulation pour une même configuration et un même environnement
+logiciel.
 
-Une fois le modèle initialisé, l'évolution de chaque individu est assurée par plusieurs fonctions spécialisées, coordonnées par la fonction `agent_step!`. Leur implémentation est détaillée dans la section suivante.
+Ces choix visent à rendre le code **plus robuste, réutilisable et facile
+à tester**.
 
+Une fois le modèle initialisé, l'évolution de chaque individu est
+assurée par plusieurs fonctions spécialisées, coordonnées par la
+fonction `agent_step!`. Leur implémentation est détaillée dans la
+section suivante.
 
 # Implémentation des dynamiques individuelles
 
 ## Principe général
-L'évolution de l'épidémie repose sur les interactions entre les individus et sur les changements de leur état de santé au cours du temps.
 
-Pour organiser cette dynamique, nous avons décomposé le comportement d'un agent en cinq fonctions spécialisées :
+L'évolution de l'épidémie repose sur les interactions entre les
+individus et sur les changements de leur état de santé au cours du
+temps.
+
+Pour organiser cette dynamique, nous avons décomposé le comportement
+d'un agent en cinq fonctions spécialisées :
 
 - `aging_and_death!` : vieillissement et mortalité naturelle ;
 - `move_agent!` : déplacement sur la grille ;
@@ -160,15 +222,49 @@ Pour organiser cette dynamique, nous avons décomposé le comportement d'un agen
 - `transmit_infection!` : transmission de la maladie ;
 - `reproduce!` : naissance de nouveaux individus.
 
-Une sixième fonction, `agent_step!`, coordonne leur exécution. Cette décomposition permet de séparer les différents mécanismes du modèle, de faciliter leur compréhension et de les tester individuellement.
+Une sixième fonction, `agent_step!`, coordonne leur exécution. Cette
+décomposition permet de séparer les différents mécanismes du modèle, de
+faciliter leur compréhension et de les tester individuellement.
 
-En Julia, le suffixe `!` nous indique par convention qu'une fonction peut modifier les objets qui lui sont transmis. C'est le cas ici, puisque ces fonctions peuvent modifier les attributs des agents ou la population du modèle.
+En Julia, le suffixe `!` nous indique par convention qu'une fonction
+peut modifier les objets qui lui sont transmis. C'est le cas ici,
+puisque ces fonctions peuvent modifier les attributs des agents ou la
+population du modèle.
 
+### Évolution depuis le prototype initial et difficultés rencontrées
+
+Dans notre toute première version du code, l'ensemble de la logique
+(vieillissement, déplacement, guérison, contagion et naissance) était
+regroupé dans une seule fonction `agent_step!` composée d'une succession
+de blocs conditionnels `if / elseif`. Ce prototype ne comportait pas
+encore d'état exposé (*Exposed*) ni de protections individuelles, ce qui
+rendait le code difficile à lire et à modifier dès que nous avons voulu
+enrichir le modèle.
+
+Le passage à une architecture découpée en plusieurs fonctions
+spécialisées nous a permis de résoudre deux problèmes concrets
+rencontrés lors du développement :
+
+- **Gestion de la suppression d'un agent en cours de pas** : dans la
+  première version, lorsqu'un agent mourait de vieillesse ou de la
+  maladie via `remove_agent!`, il fallait veiller à interrompre
+  immédiatement l'exécution de `agent_step!`. En découpant le code en
+  plusieurs fonctions, nous avons introduit un retour booléen (`true` si
+  l'agent est supprimé, `false` sinon) afin d'éviter qu'un agent déjà
+  retiré du modèle ne continue à se déplacer ou à se reproduire.
+- **Collision de noms avec la bibliothèque `Agents.jl`** : en
+  définissant notre propre fonction `move_agent!`, nous avons remarqué
+  qu'elle portait le même nom qu'une fonction interne de `Agents.jl`, ce
+  qui peut masquer la fonction de la bibliothèque. Une bonne pratique en
+  Julia consiste à utiliser un nom distinct (par exemple `random_step!`)
+  pour éviter toute ambiguïté.
 
 ## Vieillissement et mortalité naturelle
-La fonction `aging_and_death!` gère l'évolution de l'âge des agents et leur disparition lorsqu'ils atteignent une limite fixée.
 
-```{.julia}
+La fonction `aging_and_death!` gère l'évolution de l'âge des agents et
+leur disparition lorsqu'ils atteignent une limite fixée.
+
+``` julia
 function aging_and_death!(agent::Person, model)
     agent.age += 1
     params = abmproperties(model)
@@ -182,40 +278,58 @@ function aging_and_death!(agent::Person, model)
 end
 ```
 
-À chaque passage dans cette fonction, l'âge de l'agent augmente d'une unité. Si cet âge atteint ou dépasse `max_age`, l'agent est retiré du modèle à l'aide de `remove_agent!`.
+À chaque passage dans cette fonction, l'âge de l'agent augmente d'une
+unité. Si cet âge atteint ou dépasse `max_age`, l'agent est retiré du
+modèle à l'aide de `remove_agent!`.
 
-La fonction renvoie un booléen : `true` lorsque l'agent a été supprimé et `false` dans le cas contraire.
+La fonction renvoie un booléen : `true` lorsque l'agent a été supprimé
+et `false` dans le cas contraire.
 
-Cette valeur de retour permet à `agent_step!` d'interrompre immédiatement les autres opérations lorsqu'un agent disparaît. On évite ainsi de déplacer ou de faire interagir un individu qui ne fait plus partie de la population.
+Cette valeur de retour permet à `agent_step!` d'interrompre
+immédiatement les autres opérations lorsqu'un agent disparaît. On évite
+ainsi de déplacer ou de faire interagir un individu qui ne fait plus
+partie de la population.
 
-Dans notre simulation, l'âge est exprimé en pas de temps du modèle et ne correspond pas nécessairement à un âge biologique en années.
+Dans notre simulation, l'âge est exprimé en pas de temps du modèle et ne
+correspond pas nécessairement à un âge biologique en années.
 
 ## Déplacement des agents
 
 La fonction `move_agent!` représente la mobilité individuelle :
 
-```{.julia}
+``` julia
 function move_agent!(agent::Person, model)
     randomwalk!(agent, model)
 end
 ```
-Cette fonction utilise `randomwalk!`, qui est fourni par `Agents.jl`, afin de déplacer aléatoirement un agent sur la grille.
 
-L'espace est défini comme périodique lors de l'initialisation, donc un agent qui franchit un bord peut réapparaître du côté opposé.
+Cette fonction utilise `randomwalk!`, qui est fourni par `Agents.jl`,
+afin de déplacer aléatoirement un agent sur la grille.
 
-Bien que cette fonction soit courte, nous avons choisi de l'isoler pour distinguer explicitement le mécanisme de déplacement des autres comportements. Cette organisation permettra également de modifier ultérieurement les règles de mobilité sans réécrire la fonction principale `agent_step!`.
+L'espace est défini comme périodique lors de l'initialisation, donc un
+agent qui franchit un bord peut réapparaître du côté opposé.
 
-Le déplacement joue un rôle essentiel dans le modèle : il modifie les positions des individus et, par conséquent, les possibilités de contact et de transmission.
+Bien que cette fonction soit courte, nous avons choisi de l'isoler pour
+distinguer explicitement le mécanisme de déplacement des autres
+comportements. Cette organisation permettra également de modifier
+ultérieurement les règles de mobilité sans réécrire la fonction
+principale `agent_step!`.
 
+Le déplacement joue un rôle essentiel dans le modèle : il modifie les
+positions des individus et, par conséquent, les possibilités de contact
+et de transmission.
 
 ## Évolution de l'état de santé
 
-La fonction `update_health!` gère les transitions entre les états épidémiologiques après l'exposition au virus.
+La fonction `update_health!` gère les transitions entre les états
+épidémiologiques après l'exposition au virus.
 
-Elle repose sur trois compteurs : `exposure_timer`, `infection_timer` et `immunity_timer`.
+Elle repose sur trois compteurs : `exposure_timer`, `infection_timer` et
+`immunity_timer`.
 
 ### Passage de l'état exposé à l'état infecté
-```{.julia}
+
+``` julia
 if agent.status == exposed
     agent.exposure_timer += 1
 
@@ -226,11 +340,14 @@ if agent.status == exposed
     end
 end
 ```
-Lorsqu'un agent est exposé, son compteur de latence augmente progressivement. Une fois la durée `latency_period` atteinte, il passe à l'état `infected`.
+
+Lorsqu'un agent est exposé, son compteur de latence augmente
+progressivement. Une fois la durée `latency_period` atteinte, il passe à
+l'état `infected`.
 
 ### Guérison ou décès
 
-```{.julia}
+``` julia
 elseif agent.status == infected
     agent.infection_timer += 1
 
@@ -246,14 +363,19 @@ elseif agent.status == infected
     end
 end
 ```
-Un agent infecté reste dans cet état pendant une durée déterminée par `duration`.
 
-À la fin de cette période, un tirage aléatoire détermine s'il guérit ou décède. La probabilité de guérison est donnée par `chance_recover`.
+Un agent infecté reste dans cet état pendant une durée déterminée par
+`duration`.
 
-L'utilisation de `rand(abmrng(model))` nous  garantit que ce tirage utilise le générateur pseudo-aléatoire associé au modèle.
+À la fin de cette période, un tirage aléatoire détermine s'il guérit ou
+décède. La probabilité de guérison est donnée par `chance_recover`.
+
+L'utilisation de `rand(abmrng(model))` nous garantit que ce tirage
+utilise le générateur pseudo-aléatoire associé au modèle.
 
 ### Perte d'immunité
-```{.julia}
+
+``` julia
 elseif agent.status == recovered
     agent.immunity_timer += 1
 
@@ -263,21 +385,29 @@ elseif agent.status == recovered
     end
 end
 ```
-Après sa guérison, l'agent reste temporairement immunisé. Lorsque la durée `immunity_duration` est atteinte, il redevient susceptible.
+
+Après sa guérison, l'agent reste temporairement immunisé. Lorsque la
+durée `immunity_duration` est atteinte, il redevient susceptible.
 
 Nous retrouvons ainsi le cycle épidémiologique :
 
 **Susceptible → Exposed → Infected → Recovered → Susceptible.**
 
-La fonction `update_health!` nous  renvoie également un booléen qui nous indique si l'agent a été supprimé à la suite de la maladie. Cette information est utilisée par la fonction principale pour interrompre son évolution si nécessaire.
+La fonction `update_health!` nous renvoie également un booléen qui nous
+indique si l'agent a été supprimé à la suite de la maladie. Cette
+information est utilisée par la fonction principale pour interrompre son
+évolution si nécessaire.
 
 ## Transmission de la maladie
 
-La fonction `transmit_infection!` gère la contamination des individus susceptibles.
+La fonction `transmit_infection!` gère la contamination des individus
+susceptibles.
 
-Le mécanisme repose sur des contacts locaux : un agent infecté peut transmettre la maladie aux agents susceptibles qui sont  présents sur la même case de la grille.
+Le mécanisme repose sur des contacts locaux : un agent infecté peut
+transmettre la maladie aux agents susceptibles qui sont présents sur la
+même case de la grille.
 
-```{.julia}
+``` julia
 function transmit_infection!(agent::Person, model)
     params = abmproperties(model)
 
@@ -302,20 +432,34 @@ function transmit_infection!(agent::Person, model)
     return nothing
 end
 ```
-La fonction commence d'abord par vérifier que l'agent est infecté.Ensuite elle parcourt les individus situés sur la même case à l'aide de `agents_in_position`.
 
-Pour chaque individu susceptible, la probabilité de contamination est calculée par `transmission_probability`.
+La fonction commence d'abord par vérifier que l'agent est
+infecté.Ensuite elle parcourt les individus situés sur la même case à
+l'aide de `agents_in_position`.
 
-Cette dernière dispose de plusieurs méthodes selon la stratégie choisie : la transmission classique ou la transmission qui prend en compte les protections individuelles.
+Pour chaque individu susceptible, la probabilité de contamination est
+calculée par `transmission_probability`.
 
-Si le tirage aléatoire est inférieur à la probabilité calculée, l'individu passe à l'état `exposed` et son compteur de latence est initialisé à zéro.
+Cette dernière dispose de plusieurs méthodes selon la stratégie choisie
 
-Nous avons séparé **la recherche des contacts** et **le calcul de la probabilité de transmission** car ce choix facilite l'ajout de nouvelles stratégies et aussi dans le but d'utiliser le  *multiple dispatch* dans notre projet.
+: la transmission classique ou la transmission qui prend en compte les
+  protections individuelles.
+
+Si le tirage aléatoire est inférieur à la probabilité calculée,
+l'individu passe à l'état `exposed` et son compteur de latence est
+initialisé à zéro.
+
+Nous avons séparé **la recherche des contacts** et **le calcul de la
+probabilité de transmission** car ce choix facilite l'ajout de nouvelles
+stratégies et aussi dans le but d'utiliser le *multiple dispatch* dans
+notre projet.
 
 ## Reproduction des agents
-La fonction `reproduce!` introduit un mécanisme démographique qui permet de faire évoluer la taille de la population.
 
-```{.julia}
+La fonction `reproduce!` introduit un mécanisme démographique qui permet
+de faire évoluer la taille de la population.
+
+``` julia
 function reproduce!(agent::Person, model)
     params = abmproperties(model)
 
@@ -341,20 +485,27 @@ function reproduce!(agent::Person, model)
     return nothing
 end
 ```
-Une naissance peut se produire si la population n'a pas atteint la capacité maximale `carrying_capacity`.
 
-La probabilité de naissance est contrôlée par `birth_rate`. Le nouvel agent est placé à la position de son parent, avec un âge nul et un état de santé susceptible.
+Une naissance peut se produire si la population n'a pas atteint la
+capacité maximale `carrying_capacity`.
 
-Ses attributs `wearing_mask` et `vaccinated` sont également initialisés par des tirages aléatoires.
+La probabilité de naissance est contrôlée par `birth_rate`. Le nouvel
+agent est placé à la position de son parent, avec un âge nul et un état
+de santé susceptible.
 
-Ce mécanisme permet de représenter une population dont l'effectif peut évoluer au cours de la simulation, sous l'effet des naissances et des décès.
+Ses attributs `wearing_mask` et `vaccinated` sont également initialisés
+par des tirages aléatoires.
 
+Ce mécanisme permet de représenter une population dont l'effectif peut
+évoluer au cours de la simulation, sous l'effet des naissances et des
+décès.
 
 ## Coordination des fonctions avec `agent_step!`
 
-Les cinq fonctions précédentes sont réunies dans `agent_step!`, qui constitue la fonction centrale de mise à jour individuelle.
+Les cinq fonctions précédentes sont réunies dans `agent_step!`, qui
+constitue la fonction centrale de mise à jour individuelle.
 
-```{.julia}
+``` julia
 function agent_step!(agent::Person, model)
 
     # 1. Vieillissement et mortalité naturelle
@@ -377,35 +528,56 @@ function agent_step!(agent::Person, model)
     reproduce!(agent, model)
 end
 ```
-Cette fonction définit l'ordre dans lequel les mécanismes individuels sont appliqués.
 
-Le vieillissement intervient en premier, suivi du déplacement et de l'évolution de l'état de santé. Si l'agent est toujours présent, il peut ensuite transmettre la maladie et éventuellement donner naissance à un nouvel individu.
+Cette fonction définit l'ordre dans lequel les mécanismes individuels
+sont appliqués.
 
-Les instructions `return` jouent un rôle important car elles empêchent de poursuivre les opérations lorsqu'un agent a été supprimé.
+Le vieillissement intervient en premier, suivi du déplacement et de
+l'évolution de l'état de santé. Si l'agent est toujours présent, il peut
+ensuite transmettre la maladie et éventuellement donner naissance à un
+nouvel individu.
 
-La fonction `agent_step!` est transmise au modèle lors de son initialisation avec `StandardABM`. Elle définit ainsi le comportement à appliquer aux agents pendant l'exécution de la simulation.
+Les instructions `return` jouent un rôle important car elles empêchent
+de poursuivre les opérations lorsqu'un agent a été supprimé.
 
-Cette architecture repose sur un principe simple : **chaque fonction possède une responsabilité précise, tandis que `agent_step!` assure leur coordination**.
+La fonction `agent_step!` est transmise au modèle lors de son
+initialisation avec `StandardABM`. Elle définit ainsi le comportement à
+appliquer aux agents pendant l'exécution de la simulation.
 
-Elle permet notamment d'isoler les mécanismes, de faciliter les tests et de faire évoluer certaines règles sans modifier toute l'implémentation.
+Cette architecture repose sur un principe simple : **chaque fonction
+possède une responsabilité précise, tandis que `agent_step!` assure leur
+coordination**.
 
-Nous allons maintenant approfondir l'un des choix techniques importants du projet : l'utilisation du **multiple dispatch de Julia** pour gérer différentes stratégies de transmission.
+Elle permet notamment d'isoler les mécanismes, de faciliter les tests et
+de faire évoluer certaines règles sans modifier toute l'implémentation.
 
-
+Nous allons maintenant approfondir l'un des choix techniques importants
+du projet : l'utilisation du **multiple dispatch de Julia** pour gérer
+différentes stratégies de transmission.
 
 # Stratégies de transmission et multiple dispatch
 
 ## Principe du multiple dispatch en julia
-L'une des particularités du langage Julia est le *multiple dispatch*, c,est un mécanisme qui nous permet de définir plusieurs méthodes portant le même nom, mais adaptées à différents types d'arguments.
 
-Lorsqu'une fonction est appelée, Julia sélectionne la méthode la plus spécifique correspondant aux types des arguments fournis. Cette approche permet de proposer plusieurs comportements sans multiplier les conditions à l'intérieur d'une même fonction.
+L'une des particularités du langage Julia est le *multiple dispatch*,
+c,est un mécanisme qui nous permet de définir plusieurs méthodes portant
+le même nom, mais adaptées à différents types d'arguments.
 
-Dans notre projet, nous avons utilisé ce mécanisme pour gérer deux stratégies de transmission de la maladie, tout en conservant une logique commune pour les contacts entre agents.
+Lorsqu'une fonction est appelée, Julia sélectionne la méthode la plus
+spécifique correspondant aux types des arguments fournis. Cette approche
+permet de proposer plusieurs comportements sans multiplier les
+conditions à l'intérieur d'une même fonction.
 
-## Définition des stratégies de transmission 
-Nous avons défini un type abstrait `TransmissionStrategy`, puis deux types qui en héritent :
+Dans notre projet, nous avons utilisé ce mécanisme pour gérer deux
+stratégies de transmission de la maladie, tout en conservant une logique
+commune pour les contacts entre agents.
 
-```{.julia}
+## Définition des stratégies de transmission
+
+Nous avons défini un type abstrait `TransmissionStrategy`, puis deux
+types qui en héritent :
+
+``` julia
 abstract type TransmissionStrategy end
 
 struct BasicTransmission <: TransmissionStrategy end
@@ -414,21 +586,32 @@ struct ProtectedTransmission <: TransmissionStrategy end
 
 Ces deux stratégies représentent des hypothèses différentes :
 
-- **`BasicTransmission`** :  veut dire que  la probabilité de contamination dépend uniquement de la contagiosité de base du virus.
-- **`ProtectedTransmission`** : cette probabilité est ajustée en fonction du port du masque chez les deux individus et de la vaccination de l'individu susceptible.
+- **`BasicTransmission`** : veut dire que la probabilité de
+  contamination dépend uniquement de la contagiosité de base du virus.
+- **`ProtectedTransmission`** : cette probabilité est ajustée en
+  fonction du port du masque chez les deux individus et de la
+  vaccination de l'individu susceptible.
 
-Ces types ne contiennent pas de données supplémentaires. Leur rôle est d'identifier le comportement à appliquer lors du calcul de la probabilité de transmission.
+Ces types ne contiennent pas de données supplémentaires. Leur rôle est
+d'identifier le comportement à appliquer lors du calcul de la
+probabilité de transmission.
 
 ## Application du multiple dispatch
-Nous avons défini deux méthodes de la fonction `transmission_probability`, qui possèdent le même nom mais se distinguent par le type de leur quatrième argument : `Type{BasicTransmission}` ou `Type{ProtectedTransmission}`.
 
-Dans la stratégie classique, la probabilité de transmission correspond directement au paramètre `infectiousness`, noté $\beta$ :
+Nous avons défini deux méthodes de la fonction
+`transmission_probability`, qui possèdent le même nom mais se
+distinguent par le type de leur quatrième argument :
+`Type{BasicTransmission}` ou `Type{ProtectedTransmission}`.
+
+Dans la stratégie classique, la probabilité de transmission correspond
+directement au paramètre `infectiousness`, noté $\beta$ :
 
 $$
 p_{\mathrm{basic}} = \beta.
 $$
 
-Dans la stratégie protégée, nous appliquons une réduction multiplicative de cette probabilité selon les protections individuelles :
+Dans la stratégie protégée, nous appliquons une réduction multiplicative
+de cette probabilité selon les protections individuelles :
 
 $$
 p_{\mathrm{protected}}
@@ -440,170 +623,361 @@ Avec :
 - $\beta$ : probabilité de transmission de base ;
 - $e_m$ : efficacité du masque ;
 - $e_v$ : efficacité du vaccin ;
-- $m_s$ et $m_c$ : indicateurs valant 1 si, respectivement, l'agent infecté et l'agent susceptible portent un masque, et 0 sinon ;
-- $v_c$ : indicateur valant 1 si l'agent susceptible est vacciné, et 0 sinon.
+- $m_s$ et $m_c$ : indicateurs valant 1 si, respectivement, l'agent
+  infecté et l'agent susceptible portent un masque, et 0 sinon ;
+- $v_c$ : indicateur valant 1 si l'agent susceptible est vacciné, et 0
+  sinon.
 
-Cette formule correspond à l'implémentation de notre modèle : chaque protection présente réduit la probabilité de transmission selon son efficacité.
+Cette formule correspond à l'implémentation de notre modèle : chaque
+protection présente réduit la probabilité de transmission selon son
+efficacité.
 
-Dans `transmit_infection!`, le calcul s'effectue à l'aide d'un seul appel :
+Dans `transmit_infection!`, le calcul s'effectue à l'aide d'un seul
+appel :
 
-```{.julia}
+``` julia
 infection_probability = transmission_probability(
     agent, neighbor, params, params.strategy
 )
 ```
-Le champ `params.strategy` contient le type de stratégie choisi lors de l'initialisation du modèle. Julia utilise ce type pour sélectionner automatiquement la méthode correspondante.
 
-Ainsi, nous n'avons pas besoin d'ajouter une condition `if` pour distinguer les deux stratégies à chaque calcul de transmission.
+Le champ `params.strategy` contient le type de stratégie choisi lors de
+l'initialisation du modèle. Julia utilise ce type pour sélectionner
+automatiquement la méthode correspondante.
+
+Ainsi, nous n'avons pas besoin d'ajouter une condition `if` pour
+distinguer les deux stratégies à chaque calcul de transmission.
 
 ## Intérêt de cette approche
 
-L'utilisation du *multiple dispatch* présente plusieurs avantages dans notre implémentation.
+L'utilisation du *multiple dispatch* présente plusieurs avantages dans
+notre implémentation.
 
-D'abord, elle permet de **séparer le mécanisme de transmission du calcul de sa probabilité**. La fonction `transmit_infection!` identifie les contacts entre agents et réalise les contaminations, tandis que `transmission_probability` détermine le risque associé à chaque contact.
+D'abord, elle permet de **séparer le mécanisme de transmission du calcul
+de sa probabilité**. La fonction `transmit_infection!` identifie les
+contacts entre agents et réalise les contaminations, tandis que
+`transmission_probability` détermine le risque associé à chaque contact.
 
-Ensuite, elle facilite l'évolution du modèle. Pour ajouter une nouvelle stratégie, nous pourrions définir un nouveau type et une méthode correspondante de `transmission_probability`, sans modifier le fonctionnement général de `transmit_infection!`.
+Ensuite, elle facilite l'évolution du modèle. Pour ajouter une nouvelle
+stratégie, nous pourrions définir un nouveau type et une méthode
+correspondante de `transmission_probability`, sans modifier le
+fonctionnement général de `transmit_infection!`.
 
-Enfin, cette organisation améliore la lisibilité et la maintenance du code, c'est à dire que chaque méthode possède une responsabilité clairement définie et peut être vérifiée séparément.
+Enfin, cette organisation améliore la lisibilité et la maintenance du
+code, c'est à dire que chaque méthode possède une responsabilité
+clairement définie et peut être vérifiée séparément.
 
-Le *multiple dispatch* constitue donc un choix de conception important dans notre projet. Il nous permet de comparer différentes hypothèses de transmission tout en conservant une architecture modulaire, réutilisable et adaptée aux mécanismes du langage Julia.
+Le *multiple dispatch* constitue donc un choix de conception important
+dans notre projet. Il nous permet de comparer différentes hypothèses de
+transmission tout en conservant une architecture modulaire, réutilisable
+et adaptée aux mécanismes du langage Julia.
 
+## Piste d'extension : véritable *multiple dispatch* avec un second type d'agent
+
+Dans notre implémentation actuelle, le *multiple dispatch* repose
+principalement sur le type de stratégie (`BasicTransmission` ou
+`ProtectedTransmission`), ce qui s'apparente à un patron de conception
+*Stratégie*. Pour exploiter encore davantage le *multiple dispatch* de
+Julia sur plusieurs arguments simultanément, nous avons exploré sur une
+branche parallèle l'ajout d'un second type d'agent, `Doctor`, doté d'une
+protection supplémentaire (`ppe_protection`) :
+
+``` julia
+@agent struct Doctor(GridAgent{2})
+    status::HealthStatus = susceptible
+    # ... mêmes compteurs que Person ...
+    wearing_mask::Bool = true
+    vaccinated::Bool = true
+    ppe_protection::Float64 = 0.9
+end
+```
+
+Avec deux types d'agents (`Person` et `Doctor`), la probabilité de
+transmission dépend à la fois de la stratégie, du type de l'agent
+infecté et du type de l'agent susceptible. Plutôt que d'écrire des
+conditions `if agent isa Doctor`, on définit des méthodes dédiées selon
+le type d'agent :
+
+``` julia
+emission_factor(agent::Person, params) = mask_factor(agent, params)
+emission_factor(agent::Doctor, params) = mask_factor(agent, params) * (1 - agent.ppe_protection)
+
+susceptibility_factor(agent::Person, params) = mask_factor(agent, params) * vaccine_factor(agent, params)
+susceptibility_factor(agent::Doctor, params) = mask_factor(agent, params) * vaccine_factor(agent, params) * (1 - agent.ppe_protection)
+```
+
+Cette approche n'a pas été intégrée à la version principale du rapport
+car son adoption complète demanderait d'adapter plusieurs parties du
+projet : l'initialisation du modèle avec un type d'agent mixte
+`(StandardABM(Union{Person, Doctor}, ...))`, l'ajout d'un paramètre
+`n_doctors`, ainsi que la mise à jour des scripts de simulation et des
+tests existants.
 
 # Tests et validation du code
 
 ## Mise en place des tests
 
-Afin de vérifier le bon fonctionnement de notre package *Epidemic.jl*, nous avons mis en place des tests automatisés à l'aide de la bibliothèque `Test` de Julia.
+Afin de vérifier le bon fonctionnement de notre package *Epidemic.jl*,
+nous avons mis en place des tests automatisés à l'aide de la
+bibliothèque `Test` de Julia.
 
-Ces tests sont regroupés dans le fichier `test_seirs.jl` et exécutés à partir de `runtests.jl`. Ils permettent de vérifier que les fonctions respectent les règles définies dans notre modèle SEIRS et de détecter d'éventuelles erreurs lors des modifications du code.
+Ces tests sont regroupés dans le fichier `test_seirs.jl` et exécutés à
+partir de `runtests.jl`. Ils permettent de vérifier que les fonctions
+respectent les règles définies dans notre modèle SEIRS et de détecter
+d'éventuelles erreurs lors des modifications du code.
 
 ## Vérification des fonctionnalités
 
 Les tests portent principalement sur :
 
-- **L'initialisation du modèle** : vérification du nombre d'agents et des paramètres fournis.
-- **La validation des paramètres** : rejet des probabilités invalides, des durées incorrectes ou des configurations incohérentes.
-- **Les dynamiques individuelles** : déplacement, vieillissement, transitions entre états de santé, transmission et reproduction.
-- **La fonction `agent_step!`** : vérification du bon enchaînement des mécanismes individuels.
+- **L'initialisation du modèle** : vérification du nombre d'agents et
+  des paramètres fournis.
+- **La validation des paramètres** : rejet des probabilités invalides,
+  des durées incorrectes ou des configurations incohérentes.
+- **Les dynamiques individuelles** : déplacement, vieillissement,
+  transitions entre états de santé, transmission et reproduction.
+- **La fonction `agent_step!`** : vérification du bon enchaînement des
+  mécanismes individuels.
 
-Pour les paramètres invalides, nous utilisons notamment la macro `@test_throws`, qui vérifie qu'une erreur attendue est bien déclenchée.
+Pour les paramètres invalides, nous utilisons notamment la macro
+`@test_throws`, qui vérifie qu'une erreur attendue est bien déclenchée.
 
 Par exemple :
 
-```{.julia}
+``` julia
 @test_throws ArgumentError initialize_model(infectiousness = 1.2)
 ```
-Dans cet exemple, la probabilité de transmission dépasse 1. La fonction doit donc refuser cette valeur en déclenchant une exception `ArgumentError`.
+
+Dans cet exemple, la probabilité de transmission dépasse 1. La fonction
+doit donc refuser cette valeur en déclenchant une exception
+`ArgumentError`.
 
 ## Résultats des tests
-Nous avons exécuté l'ensemble des tests depuis la racine du projet avec la commande :
 
-```{.bash}
+Nous avons exécuté l'ensemble des tests depuis la racine du projet avec
+la commande :
+
+``` bash
 julia --project=. test/runtests.jl
 ```
+
 Le résultat obtenu est le suivant :
 
-```text
+``` text
 Test Summary: | Pass  Total  Time
 Epidemic.jl   |   32     32  6.5s
 ```
+
 **Les 32 tests ont été réussis, sans aucun échec**, en 6,5 secondes.
 
-Ce résultat montre que les fonctionnalités couvertes par notre suite de tests se comportent conformément aux attentes.Mais il ne garantit pas l'absence de toute erreur ni la validité épidémiologique du modèle.
+Ce résultat montre que les fonctionnalités couvertes par notre suite de
+tests se comportent conformément aux attentes.Mais il ne garantit pas
+l'absence de toute erreur ni la validité épidémiologique du modèle.
 
-Les tests constituent ainsi une étape essentielle de notre démarche de développement car ils nous permettent de vérifier le code et de limiter le risque de régression lors de futures modifications.
+Les tests constituent ainsi une étape essentielle de notre démarche de
+développement car ils nous permettent de vérifier le code et de limiter
+le risque de régression lors de futures modifications.
 
+## Difficultés rencontrées lors de la validation
+
+La mise en place des tests nous a également confrontés à deux
+difficultés typiques de Julia :
+
+- **Remplacement de `@assert` par `ArgumentError`** : au début, la
+  validation des paramètres reposait sur la macro `@assert`. Cependant,
+  `@assert` est surtout destiné au débogage interne et génère des
+  erreurs `AssertionError` peu explicites. Nous l'avons remplacé par une
+  fonction `_require` qui lève systématiquement une `ArgumentError` avec
+  un message clair, ce qui rend les tests `@test_throws` beaucoup plus
+  fiables.
+- **Rechargement des types dans l'environnement interactif (REPL)** :
+  lors de l'exécution directe des fichiers dans VS Code, redéfinir
+  plusieurs fois le module `Epidemic` et l'énumération
+  `@enum HealthStatus` dans la même session provoquait des erreurs de
+  conversion de types (`HealthStatus` incompatible avec
+  `Epidemic.HealthStatus`). Nous avons résolu ce problème en redémarrant
+  proprement la session Julia et en exécutant les tests dans un
+  processus neuf via `julia --project=. test/runtests.jl`.
 
 # Expérimentations et analyse des simulations
+
 ## Mise en place des simulations
-Après avoir développé et testé notre modèle SEIRS, nous avons utilisé le fichier `simulation_seirs.jl` pour étudier l'évolution de l'épidémie au cours du temps.
 
-Ce script permet de comparer deux configurations : une transmission classique (`BasicTransmission`) et une transmission qui tient en compte les masques et la vaccination (`ProtectedTransmission`).
+Après avoir développé et testé notre modèle SEIRS, nous avons utilisé le
+fichier `simulation_seirs.jl` pour étudier l'évolution de l'épidémie au
+cours du temps.
 
-Pour chaque stratégie, nous initialisons une population de 150 individus, dont 10 infectés, puis nous exécutons la simulation pendant 50 pas de temps (*ticks*). Les autres paramètres sont conservés à leurs valeurs par défaut et la graine aléatoire est fixée à 42 afin de rendre les expériences reproductibles.
+Ce script permet de comparer deux configurations : une transmission
+classique (`BasicTransmission`) et une transmission qui tient en compte
+les masques et la vaccination (`ProtectedTransmission`).
 
-## Suivi des états épidémiologiques 
-Nous avons défini la fonction `count_health_status`, qui parcourt les agents et compte les individus dans chacun des quatre états : susceptibles (S), exposés (E), infectés (I) et guéris (R).
+Pour chaque stratégie, nous initialisons une population de 150
+individus, dont 10 infectés, puis nous exécutons la simulation pendant
+50 pas de temps (*ticks*). Les autres paramètres sont conservés à leurs
+valeurs par défaut et la graine aléatoire est fixée à 42 afin de rendre
+les expériences reproductibles.
 
-Elle vérifie également la cohérence des effectifs à l'aide de la relation :
+## Suivi des états épidémiologiques
+
+Nous avons défini la fonction `count_health_status`, qui parcourt les
+agents et compte les individus dans chacun des quatre états :
+susceptibles (S), exposés (E), infectés (I) et guéris (R).
+
+Elle vérifie également la cohérence des effectifs à l'aide de la
+relation :
 
 $$
 N(t) = S(t) + E(t) + I(t) + R(t).
 $$
 
-La fonction `run_simulation!` fait ensuite évoluer le modèle avec `step!`, relève les effectifs à chaque pas et les affiche tous les cinq pas de temps.
+La fonction `run_simulation!` fait ensuite évoluer le modèle avec
+`step!`, relève les effectifs à chaque pas et les affiche tous les cinq
+pas de temps.
 
 Elle calcule également deux indicateurs :
 
-- **Le pic d'infection** : nombre maximal d'individus infectés observé pendant la simulation.
-- **Le moment du pic** : pas de temps auquel ce maximum est atteint pour la première fois.
+- **Le pic d'infection** : nombre maximal d'individus infectés observé
+  pendant la simulation.
+- **Le moment du pic** : pas de temps auquel ce maximum est atteint pour
+  la première fois.
 
-Ces indicateurs permettent de comparer l'intensité et l'évolution temporelle des épidémies simulées.
+Ces indicateurs permettent de comparer l'intensité et l'évolution
+temporelle des épidémies simulées.
 
 ## Comparaison des stratégies
-Lors d'une exécution du script avec les paramètres retenus, nous avons obtenu les résultats suivants :
 
+Lors d'une exécution du script avec les paramètres retenus, nous avons
+obtenu les résultats suivants :
 
-| Indicateur | Stratégie classique | Stratégie protégée |
-|---|---:|---:|
-| Pic d'infection | 29 | 20 |
-| Tick du pic | 23 | 18 |
-| Susceptibles au tick 50 | 208 | 190 |
-| Exposés au tick 50 | 3 | 0 |
-| Infectés au tick 50 | 13 | 2 |
-| Guéris au tick 50 | 11 | 8 |
-| Population finale | 235 | 200 |
+| Indicateur              | Stratégie classique | Stratégie protégée |
+|-------------------------|--------------------:|-------------------:|
+| Pic d'infection         |                  29 |                 20 |
+| Tick du pic             |                  23 |                 18 |
+| Susceptibles au tick 50 |                 208 |                190 |
+| Exposés au tick 50      |                   3 |                  0 |
+| Infectés au tick 50     |                  13 |                  2 |
+| Guéris au tick 50       |                  11 |                  8 |
+| Population finale       |                 235 |                200 |
 
-Dans cette expérience, la stratégie protégée présente un pic d'infection plus faible ainsi qu'un nombre d'infectés moins élevé à la fin de la simulation.
+Dans cette expérience, la stratégie protégée présente un pic d'infection
+plus faible ainsi qu'un nombre d'infectés moins élevé à la fin de la
+simulation.
 
-La taille de la population évolue également au cours du temps, puisque notre modèle intègre des mécanismes de naissance et de mortalité.
+La taille de la population évolue également au cours du temps, puisque
+notre modèle intègre des mécanismes de naissance et de mortalité.
 
 ## Interprétation et limites
 
-Ces résultats illustrent l'influence des stratégies de transmission sur la dynamique épidémique. Dans la simulation étudiée, les protections individuelles sont associées à une réduction du nombre d'infectés observés.
+Ces résultats illustrent l'influence des stratégies de transmission sur
+la dynamique épidémique. Dans la simulation étudiée, les protections
+individuelles sont associées à une réduction du nombre d'infectés
+observés.
 
-Il faut toutefois rester prudent dans leur interprétation. Notre modèle repose sur des mécanismes aléatoires et les résultats présentés correspondent à une seule réalisation par stratégie. Ils ne suffisent donc pas à quantifier de manière générale l'efficacité des protections.
+Il faut toutefois rester prudent dans leur interprétation. Notre modèle
+repose sur des mécanismes aléatoires et les résultats présentés
+correspondent à une seule réalisation par stratégie. Ils ne suffisent
+donc pas à quantifier de manière générale l'efficacité des protections.
 
-Pour approfondir cette comparaison, il serait intéressant de répéter les simulations avec plusieurs graines aléatoires, puis d'étudier la moyenne et la variabilité des indicateurs obtenus.
+Pour approfondir cette comparaison, il serait intéressant de répéter les
+simulations avec plusieurs graines aléatoires, puis d'étudier la moyenne
+et la variabilité des indicateurs obtenus.
 
-Cette première expérimentation montre néanmoins comment notre package permet de passer des comportements individuels définis dans le code à l'analyse de l'évolution d'une épidémie à l'échelle de la population.
-
+Cette première expérimentation montre néanmoins comment notre package
+permet de passer des comportements individuels définis dans le code à
+l'analyse de l'évolution d'une épidémie à l'échelle de la population.
 
 # Discussion et limites du modèle
 
 ## Discussion des résultats
-Les simulations qu'on a réalisées montrent comment les comportements individuels définis dans notre code peuvent produire une dynamique épidémique à l'échelle de la population.
 
-Dans notre expérience, la stratégie protégée conduit à un pic d'infection plus faible que la stratégie classique. Ce résultat est cohérent avec les règles de transmission implémentées, puisque le port du masque et la vaccination réduisent la probabilité de contamination.
+Les simulations qu'on a réalisées montrent comment les comportements
+individuels définis dans notre code peuvent produire une dynamique
+épidémique à l'échelle de la population.
 
-Cependant, notre modèle est stochastique, donc les résultats peuvent varier d'une simulation à l'autre. Une seule réalisation ne permet donc pas de tirer des conclusions générales sur l'effet des protections.
+Dans notre expérience, la stratégie protégée conduit à un pic
+d'infection plus faible que la stratégie classique. Ce résultat est
+cohérent avec les règles de transmission implémentées, puisque le port
+du masque et la vaccination réduisent la probabilité de contamination.
+
+Cependant, notre modèle est stochastique, donc les résultats peuvent
+varier d'une simulation à l'autre. Une seule réalisation ne permet donc
+pas de tirer des conclusions générales sur l'effet des protections.
 
 ## Limites du modèle
 
-Malgré son fonctionnement, notre modèle repose sur plusieurs hypothèses simplificatrices.
+Malgré son fonctionnement, notre modèle repose sur plusieurs hypothèses
+simplificatrices.
 
-Tout d'abord, les agents évoluent sur une grille périodique et se déplacent aléatoirement. Les contaminations peuvent avoir lieu entre individus présents sur une même case, sans tenir compte de réseaux de contacts réels ou de comportements sociaux particuliers.
+Tout d'abord, les agents évoluent sur une grille périodique et se
+déplacent aléatoirement. Les contaminations peuvent avoir lieu entre
+individus présents sur une même case, sans tenir compte de réseaux de
+contacts réels ou de comportements sociaux particuliers.
 
-Ensuite, les paramètres épidémiologiques sont communs à l'ensemble de la population.Donc Le modèle ne prend pas en compte certaines différences individuelles, comme la variabilité de la contagiosité ou de la durée d'infection d'un agent à un autre.
+Ensuite, les paramètres épidémiologiques sont communs à l'ensemble de la
+population.Donc Le modèle ne prend pas en compte certaines différences
+individuelles, comme la variabilité de la contagiosité ou de la durée
+d'infection d'un agent à un autre.
 
-Enfin, le temps est représenté par des *ticks*, qui correspondent à des pas de simulation et non nécessairement à des jours réels. Les résultats décrivent ainsi le comportement de notre modèle, sans constituer des prévisions d'une épidémie réelle.
+Enfin, le temps est représenté par des *ticks*, qui correspondent à des
+pas de simulation et non nécessairement à des jours réels. Les résultats
+décrivent ainsi le comportement de notre modèle, sans constituer des
+prévisions d'une épidémie réelle.
 
-## Améliorations possibles
+## Améliorations possibles et passage vers une approche « dev mode »
 
-On peut envisager plusieurs améliorations, par exemple: 
+Au-delà des pistes épidémiologiques (répétition des simulations sur
+plusieurs graines aléatoires et hétérogénéité des déplacements), le
+projet pourrait évoluer d'une logique « utilisateur » (un script conçu
+pour lancer nos propres expériences) vers une véritable logique «
+développeur » (*dev mode*), c'est-à-dire un package extensible par
+d'autres utilisateurs sans modifier son code source.
 
-- **Répéter les simulations** avec différentes graines aléatoires afin d'étudier la variabilité des résultats.
-- **Introduire davantage d'hétérogénéité** entre les agents, notamment dans leurs déplacements et leurs caractéristiques épidémiologiques.
-- **Étendre les stratégies de transmission** en utilisant le multiple dispatch pour intégrer d'autres mesures de prévention.
+Concrètement, cela consisterait à exposer des fonctions génériques
+documentées comme points d'extension. Par exemple, un utilisateur
+externe pourrait définir sa propre stratégie de confinement dans son
+propre script en créant simplement un sous-type de
+`TransmissionStrategy` et en ajoutant une méthode à
+`transmission_probability` :
 
-Ainsi ces perspectives permettraient d'enrichir le modèle tout en conservant l'organisation modulaire mise en place dans notre package Julia.
+``` julia
+struct QuarantineTransmission <: TransmissionStrategy end
 
-# conclusion
+Epidemic.transmission_probability(::Type{QuarantineTransmission}, source, target, params) = 0.0
+```
 
-Ce projet nous a permis de développer un package Julia pour simuler la propagation d'une épidémie à l'aide d'un modèle SEIRS à base d'agents. Nous avons organisé notre code autour de fonctions spécialisées et utilisé le *multiple dispatch* pour gérer différentes stratégies de transmission. Les tests automatisés qui sont tous réussis lors de notre dernière exécution (32/32), nous ont également permis de vérifier le bon fonctionnement des principales fonctionnalités.
+Associée à l'intégration complète des agents Doctor et à une séparation
+plus stricte entre le cœur du modèle et les scripts de visualisation,
+cette organisation permettrait à n'importe quel utilisateur d'étendre
+les règles de contagion de Epidemic.jl sans toucher aux fichiers du
+package.
 
-Les simulations réalisées ont montré l'influence des mesures de protection sur l'évolution de l'épidémie, tout en soulignant les limites d'un modèle qui se repose sur des mécanismes aléatoires.
+# Conclusion
 
-Ce projet a aussi été une expérience concrète de travail en équipe. Grâce à Git et GitHub, chacun a pu développer sur sa propre branche, envoyer ses modifications et proposer leur intégration à la branche principale à travers des *pull requests*. Cela nous a permis de mieux comprendre le développement collaboratif, la gestion des versions et l'importance de maintenir un code commun cohérent.
+Ce projet nous a permis de développer un package Julia pour simuler la
+propagation d'une épidémie à l'aide d'un modèle SEIRS à base d'agents.
+Nous avons organisé notre code autour de fonctions spécialisées et
+utilisé le *multiple dispatch* pour gérer différentes stratégies de
+transmission. Les tests automatisés qui sont tous réussis lors de notre
+dernière exécution (32/32), nous ont également permis de vérifier le bon
+fonctionnement des principales fonctionnalités.
 
-Enfin, notre modèle pourrait être enrichi par de nouvelles stratégies de transmission et des simulations répétées afin d'approfondir l'analyse des résultats.
+Au-delà des résultats épidémiologiques, ce projet nous a surtout permis
+de découvrir la philosophie de développement en Julia : structurer le
+code en fonctions spécialisées plutôt qu'en longs blocs conditionnels,
+valider nos hypothèses par des tests automatisés et tirer parti du
+*multiple dispatch* pour garder un code modulaire et extensible.
+
+Les simulations réalisées ont montré l'influence des mesures de
+protection sur l'évolution de l'épidémie, tout en soulignant les limites
+d'un modèle qui se repose sur des mécanismes aléatoires.
+
+Ce projet a aussi été une expérience concrète de travail en équipe.
+Grâce à Git et GitHub, chacun a pu développer sur sa propre branche,
+envoyer ses modifications et proposer leur intégration à la branche
+principale à travers des *pull requests*. Cela nous a permis de mieux
+comprendre le développement collaboratif, la gestion des versions et
+l'importance de maintenir un code commun cohérent.
+
+Enfin, notre modèle pourrait être enrichi par de nouvelles stratégies de
+transmission et des simulations répétées afin d'approfondir l'analyse
+des résultats.
