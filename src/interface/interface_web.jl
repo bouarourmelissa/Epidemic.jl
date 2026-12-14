@@ -1,4 +1,4 @@
-#  Constuire l'interface Epedimic Lab  : 
+#  Constuire l'interface Epedimic Lab  :
 import Bonito
 const DOM = Bonito.DOM
 const EMOJIS = ["🙂", "😷", "🤒", "💪"]
@@ -6,13 +6,10 @@ const COL = ["#38bdf8", "#fb923c", "#f43f5e", "#4ade80"]
 
 const CSS = read(joinpath(@__DIR__, "style.css"), String)
 
-
-
-
-# Curseur avec son nom et sa valeur affichée
-function curseur(nom, plage, valeur)
+# Curseur avec son nom et sa valeur affichée (digits = décimales affichées)
+function curseur(nom, plage, valeur; digits=2)
     s = Bonito.Slider(plage; value=valeur)
-    txt = map(v -> v isa Integer ? string(v) : string(round(Float64(v); digits=2)), s.value)
+    txt = map(v -> v isa Integer ? string(v) : string(round(Float64(v); digits=digits)), s.value)
     return s, DOM.div(nom, DOM.span(txt; class="val"), s; class="ligne")
 end
 
@@ -25,9 +22,9 @@ carte(emoji, nom, valeur, couleur; classe="stat") = DOM.div(
     class=classe, style="border-top-color:$couleur",
 )
 
-# Une rangée de 4 cartes qui se met à jour toute seule
+# Une rangée de cartes (autant que d'emojis) qui se met à jour toute seule
 rangee(obs, emojis, noms, couleurs; classe="stat") = map(obs) do v
-    DOM.div([carte(emojis[i], noms[i], v[i], couleurs[i]; classe) for i in 1:4]...; class="stats")
+    DOM.div([carte(emojis[i], noms[i], v[i], couleurs[i]; classe) for i in 1:length(emojis)]...; class="stats")
 end
 
 # Une barre remplie à `pct` %
@@ -44,6 +41,7 @@ function creer_app()
         # Curseurs
         s_agents, l_agents = curseur("Population", 10:300, 150)
         s_inf, l_inf = curseur("Infectés initiaux", 0:50, 10)
+        s_naiss, l_naiss = curseur("Naissances", 0.0:0.001:0.05, 0.015; digits=3)   # NOUVEAU
         s_contag, l_contag = curseur("Contagiosité", 0.0:0.01:1.0, 0.65)
         s_lat, l_lat = curseur("Latence", 1:30, 8)
         s_duree, l_duree = curseur("Durée infection", 1:60, 25)
@@ -58,8 +56,8 @@ function creer_app()
         b_lancer = Bonito.Button("▶ LANCER")
         b_pause = Bonito.Button("⏯ PAUSE")
 
-        # Simulation
-        sim = creer_simulation((; s_agents, s_inf, s_contag, s_lat, s_duree, s_gue,
+        # Simulation (s_naiss ajouté)
+        sim = creer_simulation((; s_agents, s_inf, s_naiss, s_contag, s_lat, s_duree, s_gue,
             s_imm, s_mask, s_vac, s_vit, s_jours, strategy))
 
         on(b_lancer.value) do clicked
@@ -72,10 +70,15 @@ function creer_app()
         end
 
         # Blocs qui se mettent à jour tout seuls
-        etats = rangee(sim.compte, EMOJIS, NOMS,COL)
+        etats = rangee(sim.compte, EMOJIS, NOMS, COL)
         indicateurs = rangee(sim.indic, ["📈", "📅", "💀", "🛡️"],
-            ["Pic d'infection", "Jour du pic", "Décès", "Immunisés"],
+            ["Pic d'infection", "Jour du pic", "Décès (total)", "Immunisés"],
             [COL[3], "#c4a7ff", "#cbd5e1", COL[4]]; classe="stat petit")
+
+        # NOUVEAU : démographie
+        demographie = rangee(sim.demo, ["👶", "🦠", "👴"],
+            ["Naissances", "Décès maladie", "Décès vieillesse"],
+            [COL[1], COL[3], "#cbd5e1"]; classe="stat petit")
 
         progression = map(sim.progression, sim.alerte_prog) do p, alerte
             couleur = alerte ? "linear-gradient(90deg,#f43f5e,#fb923c)" :
@@ -86,7 +89,7 @@ function creer_app()
         journal = map(sim.lignes) do l
             isempty(l) ? DOM.p("Lancez la simulation pour suivre les événements."; class="nom") :
                          DOM.div([DOM.p(x; class="ev") for x in reverse(l)]...)
-        end 
+        end
 
         # Mise en page
         entete = DOM.div(
@@ -97,7 +100,7 @@ function creer_app()
         )
 
         gauche = DOM.div(
-            DOM.div(DOM.h3("🌍 Population"), l_agents, l_inf; class="carte"),
+            DOM.div(DOM.h3("🌍 Population"), l_agents, l_inf, l_naiss; class="carte"),
             DOM.div(DOM.h3("🦠 Virus"), l_contag, l_lat, l_duree, l_gue, l_imm; class="carte"),
             DOM.div(DOM.h3("🛡️ Protection"), l_mask, l_vac,
                 DOM.p("Stratégie de transmission"), strategy; class="carte"),
@@ -109,12 +112,11 @@ function creer_app()
         droite = DOM.div(
             DOM.span(sim.statut),
             DOM.div(sim.erreur; class="erreur"),
-            etats, indicateurs, progression,
+            etats, indicateurs, demographie, progression,
             DOM.div(
                 DOM.div(DOM.h3("🌍 Grille de la population"), sim.fig1; class="carte"),
                 DOM.div(
                     DOM.div(DOM.h3("📰 Journal"), journal; class="carte"),
-                   
                     style="flex:1; min-width:230px",
                 );
                 class="flex",
