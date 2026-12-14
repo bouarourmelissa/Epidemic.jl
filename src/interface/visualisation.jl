@@ -1,4 +1,3 @@
-
 const NOMS = ["Sains", "Exposés", "Infectés", "Guéris"]
 const COULEURS = [:deepskyblue, :orange, :crimson, :limegreen]
 const FOND = RGBf(0.06, 0.08, 0.19)
@@ -22,26 +21,43 @@ function creer_modele(ctrl)
         duration=Int(ctrl.s_duree.value[]),
         chance_recover=ctrl.s_gue.value[],
         immunity_duration=Int(ctrl.s_imm.value[]),
+        birth_rate=ctrl.s_naiss.value[],
         mask_probability=ctrl.s_mask.value[],
         vaccination_probability=ctrl.s_vac.value[],
         strategy=mode,
     )
 end
 
-# Avance d'un jour et renvoie le nombre de morts
-# (un agent qui disparaît pendant le pas est mort ; les naissances n'y changent rien)
+# Avance d'un jour. Renvoie (maladie, vieillesse, naissances).
+# agent_step! commence par vieillir l'agent : un agent disparu dont
+# age + 1 >= max_age est mort de vieillesse, sinon de la maladie.
+# Un id absent avant le pas est un nouveau-né.
 function un_jour!(model)
-    avant = Set(a.id for a in allagents(model))
+    max_age = abmproperties(model).max_age
+    avant = Dict(a.id => a.age for a in allagents(model))
     Agents.step!(model, 1)
     apres = Set(a.id for a in allagents(model))
-    return length(setdiff(avant, apres))
+
+    maladie = 0
+    vieillesse = 0
+    for (id, age) in avant
+        id in apres && continue
+        if age + 1 >= max_age
+            vieillesse += 1
+        else
+            maladie += 1
+        end
+    end
+    naissances = count(id -> !haskey(avant, id), apres)
+    return (; maladie, vieillesse, naissances)
 end
 
 function creer_simulation(ctrl)
 
     # ----- Valeurs affichées sur la page -----
     compte = Observable([0, 0, 0, 0])
-    indic = Observable(["0", "-", "0", "0 %"])   # pic, jour du pic, décès, immunisés
+    indic = Observable(["0", "-", "0", "0 %"])   # pic, jour du pic, décès total, immunisés
+    demo = Observable(["0", "0", "0"])           # naissances, décès maladie, décès vieillesse
     progression = Observable(0.0)
     alerte_prog = Observable(false)
     lignes = Observable(String[])                # journal
@@ -89,7 +105,8 @@ function creer_simulation(ctrl)
     end
 
     # Met l'écran à jour pour un jour donné et renvoie les effectifs
-    function afficher(model, jour, morts, nj)
+    # mm = décès maladie, mv = décès vieillesse, nn = naissances (cumulés)
+    function afficher(model, jour, mm, mv, nn, nj)
         agents = collect(allagents(model))
         pts[] = [Point2f(a.pos...) for a in agents]
         cols[] = [etat(a) for a in agents]
@@ -102,25 +119,31 @@ function creer_simulation(ctrl)
         end
         reset_limits!(ax2)
 
-        # Journal et étoile du pic
+        # Pic : un nouveau maximum annule l'annonce précédente
         if c[3] > pic[]
             pic[] = c[3]; jour_pic[] = jour
             pic_pt[] = [Point2f(jour, c[3])]
-        elseif pic[] > 0 && c[3] < pic[]
+            delete!(deja, :pic)
+        elseif pic[] > 0 && c[3] <= 0.8 * pic[]      # recul d'au moins 20 %
             une_fois!(:pic, "Jour $jour : le pic est passé ($(pic[]) infectés au jour $(jour_pic[])).")
         end
+
+        # Journal
         jour == 0 && noter!("Jour 0 : départ avec $(c[3]) infectés sur $total personnes.")
         c[3] > 0.3 * total && une_fois!(:alerte, "Jour $jour : alerte, plus de 30 % d'infectés !")
-        morts > 0 && une_fois!(:deces, "Jour $jour : premier décès.")
+        nn > 0 && une_fois!(:naiss, "Jour $jour : première naissance.")
+        mm > 0 && une_fois!(:deces, "Jour $jour : premier décès dû à la maladie.")
+        mv > 0 && une_fois!(:vieux, "Jour $jour : premier décès de vieillesse.")
 
-        indic[] = ["$(pic[])", pic[] > 0 ? "$(jour_pic[])" : "-", "$morts",
-                   "$(round(Int, 100 * c[4] / total)) %"]
+        indic[] = ["$(pic[])", pic[] > 0 ? "$(jour_pic[])" : "-",
+                   "$(mm + mv)", "$(round(Int, 100 * c[4] / total)) %"]
+        demo[] = ["$nn", "$mm", "$mv"]
         progression[] = 100 * jour / nj
         alerte_prog[] = c[3] > 0.3 * total
-        statut[] = "Jour $jour / $nj  -  Décès : $morts"
+        statut[] = "Jour $jour / $nj  -  Naissances : $nn  -  Décès : $mm maladie, $mv vieillesse"
         return c
     end
-     
+
     # Lance une simulation complète
     function lancer()
         if en_cours[]                      # arrête l'ancienne simulation
@@ -140,7 +163,8 @@ function creer_simulation(ctrl)
             foreach(c -> c[] = Point2f[], courbes)
             pic_pt[] = Point2f[]; lignes[] = String[]
             pic[] = 0; jour_pic[] = 0; empty!(deja)
-            morts = 0
+            mm, mv, nn = 0, 0, 0           # décès maladie, décès vieillesse, naissances
+            n0 = nagents(model)
 
             for jour in 0:nj               # un tour de boucle = un jour
                 while pause[] && !stop[]
@@ -148,11 +172,16 @@ function creer_simulation(ctrl)
                 end
                 stop[] && break
 
-                c = afficher(model, jour, morts, nj)
+                c = afficher(model, jour, mm, mv, nn, nj)
+
+                # Invariant : vivants = départ + naissances - décès
+                attendu = n0 + nn - mm - mv
+                sum(c) == attendu ||
+                    @warn "Invariant violé" jour vivants=sum(c) attendu=attendu
 
                 if jour > 0 && c[2] + c[3] == 0    # plus aucun exposé ni infecté
                     noter!("Jour $jour : l'épidémie est terminée.")
-                    statut[] = "Épidémie terminée au jour $jour  -  Décès : $morts"
+                    statut[] = "Épidémie terminée au jour $jour  -  Naissances : $nn  -  Décès : $mm maladie, $mv vieillesse"
                     break
                 end
                 if jour == nj
@@ -160,7 +189,10 @@ function creer_simulation(ctrl)
                     break
                 end
 
-                morts += un_jour!(model)
+                r = un_jour!(model)
+                mm += r.maladie
+                mv += r.vieillesse
+                nn += r.naissances
                 sleep(0.6 / ctrl.s_vit.value[])
             end
         catch e
@@ -172,6 +204,6 @@ function creer_simulation(ctrl)
         end
     end
 
-    return (; compte, indic, progression, alerte_prog, lignes, statut, erreur,
+    return (; compte, indic, demo, progression, alerte_prog, lignes, statut, erreur,
              fig1, fig2, lancer, pause, en_cours)
 end
