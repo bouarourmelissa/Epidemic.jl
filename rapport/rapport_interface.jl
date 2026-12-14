@@ -1,4 +1,11 @@
-try; import KaimonSlate; catch; error("This is a Kaimon Slate notebook — running it as plain Julia needs the KaimonSlate runtime in this environment. Add it with `import Pkg; Pkg.add(\"KaimonSlate\")`, or open it in Kaimon Slate."); end; KaimonSlate.standalone!(@__MODULE__; dir=@__DIR__)
+
+try
+    import KaimonSlate
+catch
+    error("This is a Kaimon Slate notebook — running it as plain Julia needs the KaimonSlate runtime in this environment. Add it with `import Pkg; Pkg.add(\"KaimonSlate\")`, or open it in Kaimon Slate.")
+end
+
+KaimonSlate.standalone!(@__MODULE__; dir=@__DIR__)
 
 #%% md id=titre bg=aurora layout=title
 @md"""
@@ -7,7 +14,6 @@ try; import KaimonSlate; catch; error("This is a Kaimon Slate notebook — runni
 ### Notre interface expliquée étape par étape
 
 Simulation SEIRS · Julia
-
 """
 
 #%% md id=plan bg=nebula
@@ -28,7 +34,7 @@ Simulation SEIRS · Julia
 
 :::: columns
 ::: {.column width="40%"}
-![Interface numérotée](images_presentation/page_numerotee.png){width=100%}
+![Interface numérotée](images/page_numerotee.png){width=100%}
 :::
 ::: column
 | N° | Zone | À quoi elle sert |
@@ -51,7 +57,7 @@ Simulation SEIRS · Julia
 @md"""
 ## 2 · Les quatre états de santé et leur code couleur
 
-![Cycle SEIRS](images_presentation/schema_seirs.png){width=100%}
+![Cycle SEIRS](images/schema_seirs.png){width=100%}
 
 Les **mêmes couleurs** sont utilisées dans les cartes, sur la grille et dans les courbes.
 """
@@ -60,11 +66,11 @@ Les **mêmes couleurs** sont utilisées dans les cartes, sur la grille et dans l
 @md"""
 ## 3 · Configuration des paramètres
 
-## 3.1 ·  🌍 la population
+## 3.1 · 🌍 la population
 
 :::: columns
 ::: {.column width="26%"}
-![Population](images_presentation/params_pop.png){width=100%}
+![Population](images/params_pop.png){width=100%}
 :::
 ::: column
 | Curseur | Paramètre | Signification |
@@ -86,7 +92,7 @@ Ces deux valeurs fixent la **situation de départ**, avant le premier pas.
 
 :::: columns
 ::: {.column width="23%"}
-![Virus](images_presentation/params_virus.png){width=100%}
+![Virus](images/params_virus.png){width=100%}
 :::
 ::: column
 | Curseur | Paramètre | Question à laquelle il répond |
@@ -109,7 +115,7 @@ Ces deux valeurs fixent la **situation de départ**, avant le premier pas.
 
 :::: columns
 ::: {.column width="27%"}
-![Protection](images_presentation/params_protection.png){width=100%}
+![Protection](images/params_protection.png){width=100%}
 :::
 ::: column
 | Réglage | Effet dans le modèle |
@@ -135,11 +141,11 @@ struct ProtectedTransmission <: TransmissionStrategy end
 
 #%% md id=rythme bg=midnight
 @md"""
-## 3.4 ·  ⏱️ le rythme
+## 3.4 · ⏱️ le rythme
 
 :::: columns
 ::: {.column width="28%"}
-![Rythme](images_presentation/params_rythme.png){width=100%}
+![Rythme](images/params_rythme.png){width=100%}
 :::
 ::: column
 | Curseur | Effet |
@@ -155,12 +161,12 @@ struct ProtectedTransmission <: TransmissionStrategy end
 
 #%% md id=boutons bg=midnight
 @md"""
-## 4 · Lancement et controle de la simulation 
+## 4 · Lancement et contrôle de la simulation
 ## 4.1 · Les boutons
 
 :::: columns
 ::: {.column width="28%"}
-![Boutons](images_presentation/boutons.png){width=100%}
+![Boutons](images/boutons.png){width=100%}
 :::
 ::: column
 | Bouton | Action |
@@ -177,7 +183,7 @@ Les réglages sont pris en compte au moment du clic sur **LANCER**.
 @md"""
 ## 4.2 · Du clic à l'écran
 
-![Du clic à l'affichage](images_presentation/schema_clic.png){width=100%}
+![Du clic à l'affichage](images/schema_clic.png){width=100%}
 
 Les étapes 4 et 5 sont **répétées** jusqu'à la durée choisie.
 
@@ -193,12 +199,12 @@ end
 
 #%% md id=etat bg=midnight
 @md"""
-## 5 · Lectures des résultats 
+## 5 · Lectures des résultats
 ## 5.1 · État et progression
 
-![Ligne d'état](images_presentation/etat.png){width=85%}
+![Ligne d'état](images/etat.png){width=85%}
 
-![Barre de progression](images_presentation/progression.png){width=85%}
+![Barre de progression](images/progression.png){width=85%}
 
 | Élément | Ce qu'il indique |
 |---|---|
@@ -212,7 +218,7 @@ end
 @md"""
 ## 5.2 · Les compteurs
 
-![Compteurs](images_presentation/compteurs.png){width=100%}
+![Compteurs](images/compteurs.png){width=100%}
 
 La fonction `count_health_status` parcourt les agents et les classe par état.
 
@@ -222,14 +228,13 @@ La fonction `count_health_status` parcourt les agents et les classe par état.
 | **Exposés** | E | orange |
 | **Infectés** | I | rouge |
 | **Guéris** | R | vert |
-
 """
 
 #%% md id=deces bg=midnight
 @md"""
 ## 5.3 · Décès et immunité
 
-![Décès et immunisés](images_presentation/indicateurs.png){width=60%}
+![Décès et immunisés](images/indicateurs.png){width=60%}
 
 | Carte | Ce qu'elle mesure |
 |---|---|
@@ -245,7 +250,7 @@ Un agent guéri n'est immunisé **que temporairement** : après la durée d'immu
 
 :::: columns
 ::: {.column width="46%"}
-![Grille](images_presentation/grille.png){width=92%}
+![Grille](images/grille.png){width=92%}
 :::
 ::: column
 **Un point = une personne.** Sa couleur = son état.
@@ -263,11 +268,11 @@ Un agent guéri n'est immunisé **que temporairement** : après la durée d'immu
 
 #%% md id=journal bg=midnight
 @md"""
-## 5.5 · Le  journal
+## 5.5 · Le journal
 
 :::: columns
 ::: {.column width="40%"}
-![Journal](images_presentation/journal.png){width=100%}
+![Journal](images/journal.png){width=100%}
 :::
 ::: column
 Le journal est un **fil d'événements datés** : il raconte la simulation avec des phrases.
@@ -284,9 +289,9 @@ Le journal est un **fil d'événements datés** : il raconte la simulation avec 
 
 #%% md id=courbes bg=midnight
 @md"""
-## 5.6 ·Les courbes
+## 5.6 · Les courbes
 
-![Courbes](images_presentation/courbes.png){width=80%}
+![Courbes](images/courbes.png){width=80%}
 
 - **Axe horizontal** : le temps (jours) · **axe vertical** : le nombre de personnes
 - **Une courbe par état**, avec les mêmes couleurs que la grille
@@ -335,8 +340,8 @@ Le journal est un **fil d'événements datés** : il raconte la simulation avec 
 **Epidemic Lab constitue une première version fonctionnelle d'un simulateur épidémique interactif. Le projet permet déjà de configurer une population, de suivre la propagation d'une maladie et d'observer son évolution grâce à une interface dédiée. Les prochaines améliorations viseront à rendre l'outil plus ergonomique, plus robuste et plus complet, tout en renforçant les possibilités d'analyse et de comparaison des scénarios.**
 """
 
-
 # ╔═╡ Slate.config · per-notebook settings (Settings panel)
 #   docid = 9fd58eff-3012-4c12-a561-b3970c3d8e36
 #   format = 2
 # ╚═╡
+
