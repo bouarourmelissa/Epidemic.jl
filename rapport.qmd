@@ -695,8 +695,8 @@ end
 Avec deux types d'agents (`Person` et `Doctor`), la probabilité de
 transmission dépend à la fois de la stratégie, du type de l'agent
 infecté et du type de l'agent susceptible. Plutôt que d'écrire des
-conditions `if agent isa Doctor`, on définit des méthodes dédiées selon le
-type d'agent :
+conditions `if agent isa Doctor`, on définit des méthodes dédiées selon
+le type d'agent :
 
 ``` julia
 emission_factor(agent::Person, params) = mask_factor(agent, params)
@@ -795,8 +795,9 @@ difficultés typiques de Julia :
   plusieurs fois le module `Epidemic` et l'énumération
   `@enum HealthStatus` dans la même session provoquait des erreurs de
   conversion de types (`HealthStatus` incompatible avec
-  `Epidemic.HealthStatus`). Nous avons résolu ce problème en redémarrant proprement la session Julia et en exécutant les tests dans un processus neuf via `julia --project=. test/runtests.jl`.
-
+  `Epidemic.HealthStatus`). Nous avons résolu ce problème en redémarrant
+  proprement la session Julia et en exécutant les tests dans un
+  processus neuf via `julia --project=. test/runtests.jl`.
 
 # Expérimentations et analyse des simulations
 
